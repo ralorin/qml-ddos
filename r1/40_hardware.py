@@ -4,7 +4,7 @@
 #   collect:        metrics from the hardware bits, compared with the exact values
 #
 # QNN: models trained without noise (syn, n = 8000, 8 PCA components, seed 0), evaluated on
-#      300 test flows (150 attack, 150 benign) with 1000 shots.
+#      250 test flows (125 attack, 125 benign) with 1000 shots.
 # QSVM: 24 training and 24 test flows (12 + 12), every kernel entry measured with 300 shots.
 #
 # The three steps read and write their files in --folder, which is copied between the
@@ -50,7 +50,7 @@ if args.step == "prepare":
 
     # QNNs: scaled inputs, trained parameters and the exact P(1) of each test flow
     out = {}
-    i_q = balanced(y_test, 150)
+    i_q = balanced(y_test, 125)
     out["qnn_y"] = y_test[i_q]
     for fm, ansatz in QNN_MODELS:
         run = runs[f"qnn_{fm}_{ansatz}"]

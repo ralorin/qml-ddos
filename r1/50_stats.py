@@ -334,6 +334,66 @@ if len(dev):
     if os.path.exists(path):
         report.append("transpiled circuits (FakeFez): " + open(path).read())
 
+# ---- IBM hardware -------------------------------------------------------------
+# results of 40_hardware.py collect; rows: noiseless and ibm_fez for each QNN and kernel
+hw_path = f"{common.RESULTS_PATH}/hardware/hardware_ibm_fez.json"
+if os.path.exists(hw_path):
+    hw = pd.DataFrame(json.load(open(hw_path)))
+    tr = json.load(open(f"{common.RESULTS_PATH}/hardware/transpiled_ibm_fez.json"))
+    lines = ["\\begin{tabular}{lccccc}", "\\hline",
+             "Model & 2-qubit gates & Execution & Bal. acc. & MCC & AUC \\\\", "\\hline"]
+    for m in hw.model.unique():
+        # gate counts are stored by circuit name: qnn_... or kernel_<feature map>
+        key = m if m.startswith("qnn") else "kernel_" + m.split("_", 1)[1]
+        for src in ["exact", "hardware"]:
+            r = hw[(hw.model == m) & (hw.source == src)].iloc[0]
+            gates = tr[key]["two_qubit"] if src == "hardware" else ""
+            where = "noiseless" if src == "exact" else "ibm\\_fez"
+            lines.append(f"{NAMES.get(m, m)} & {gates} & {where} & "
+                         f"{r.balanced_accuracy:.3f} & {r.mcc:.3f} & {r.roc_auc:.3f} \\\\")
+    lines += ["\\hline", "\\end{tabular}"]
+    write("hardware", "\n".join(lines) + "\n")
+    # the measured kernels against the exact ones, for the report
+    inp = np.load(f"{common.RESULTS_PATH}/hardware/hw_inputs.npz")
+    for fm in ["angle", "zz"]:
+        k = np.load(f"{common.RESULTS_PATH}/hardware/kernels_ibm_fez_{fm}.npz")
+        ex = inp[f"kexact_test_{fm}"]
+        report.append(f"hardware kernel {fm}: exact mean {ex.mean():.4f} sd {ex.std():.4f}; ibm_fez mean "
+                      f"{k['k_test'].mean():.4f} sd {k['k_test'].std():.4f}; correlation "
+                      f"{np.corrcoef(ex.ravel(), k['k_test'].ravel())[0, 1]:.3f}")
+
+# ---- QPU time and cost estimates ------------------------------------------------
+# seconds per shot measured on ibm_fez (347 s of QPU time for 1,261,200 shots); 96 USD per minute
+SECONDS_PER_SHOT, USD_PER_SECOND, SHOTS = 347 / 1261200, 96 / 60, 1000
+if len(main):
+    a = main[(main.scenario == "syn") & (main.pca == "8")]
+    # predicting one flow with a QSVM needs one kernel entry per support vector
+    sv = a[(a.model == "qsvm_zz") & (a.n == 8000)].n_support.median() if "n_support" in a else np.nan
+    rows = []
+    for n in [800, 8000]:
+        rows.append((f"QSVM, training kernel ($n={n}$)", n * (n - 1) // 2))
+    rows.append(("QSVM, prediction of one flow", int(sv) if not np.isnan(sv) else 0))
+    for n in [800, 8000]:
+        # parameter-shift: 1 + 2 x 16 circuits per flow and step, 80 % of n for training, 50 epochs
+        rows.append((f"QNN, training ($n={n}$, 50 epochs)", int(0.8 * n) * 33 * 50))
+    rows.append(("QNN, prediction of one flow", 1))
+
+    # circuits x 1000 shots x seconds per shot; long times in hours or days
+    lines = ["\\begin{tabular}{lrrr}", "\\hline",
+             "Task & Circuits & QPU time & Cost (USD) \\\\", "\\hline"]
+    for label, circ in rows:
+        sec = circ * SHOTS * SECONDS_PER_SHOT
+        t = (f"{sec:.2f} s" if sec < 60
+             else f"{sec / 3600:.1f} h" if sec < 2 * 86400
+             else f"{sec / 86400:.0f} days")
+        circ_s = f"{circ:,}".replace(",", "\\,")
+        cost = sec * USD_PER_SECOND
+        usd = f"{cost:.2f}" if cost < 100 else f"{cost:,.0f}".replace(",", "\\,")
+        lines.append(f"{label} & {circ_s} & {t} & {usd} \\\\")
+    lines += ["\\hline", "\\end{tabular}"]
+    write("qpu_cost", "\n".join(lines) + "\n")
+    report.append(f"median support vectors QSVM-ZZ n=8000: {sv}")
+
 with open(f"{OUT}/report.txt", "w") as f:
     f.write("\n\n".join(report) + "\n")
 print("\n\n".join(report))
