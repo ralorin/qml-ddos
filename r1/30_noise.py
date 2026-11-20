@@ -107,7 +107,8 @@ if args.part == "shots":
                     run = main_run(model_name, args.n, seed)
                 except KeyError:
                     continue
-                inputs = p_test if fm == "amplitude" else np.pi * xs_test
+                inputs = (p_test if fm == "amplitude"
+                          else run["params"]["bandwidth"] * np.pi * xs_test)
                 circuit = circuits.qnn(fm, ansatz, run["qubits"])
                 with torch.no_grad():
                     p = circuit(torch.tensor(inputs), torch.tensor(run["theta"]))[..., 1].numpy()
@@ -228,7 +229,7 @@ else:
             # P(1) of the readout with the noise model, and without noise on the same flows;
             # the inputs go in the order of the parameters of the transpiled circuit (x[i] -> column i)
             order = [p.name for p in t.parameters]
-            xin = np.pi * xs_test[i_q]
+            xin = run["params"]["bandwidth"] * np.pi * xs_test[i_q]
             vals = np.stack([xin[:, int(nm[2:-1])] for nm in order], axis=1)
             p_dev = one_probability(t, vals)
             with torch.no_grad():

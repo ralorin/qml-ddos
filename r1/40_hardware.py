@@ -51,13 +51,14 @@ if args.step == "prepare":
     # QNNs: scaled inputs, trained parameters and the exact P(1) of each test flow
     out = {}
     i_q = balanced(y_test, 150)
-    out["qnn_x"], out["qnn_y"] = np.pi * xs_test[i_q], y_test[i_q]
+    out["qnn_y"] = y_test[i_q]
     for fm, ansatz in QNN_MODELS:
-        theta = np.array(runs[f"qnn_{fm}_{ansatz}"]["theta"])
-        out[f"theta_{fm}_{ansatz}"] = theta
+        run = runs[f"qnn_{fm}_{ansatz}"]
+        theta = np.array(run["theta"])
+        x = run["params"]["bandwidth"] * np.pi * xs_test[i_q]
+        out[f"theta_{fm}_{ansatz}"], out[f"qnn_x_{fm}_{ansatz}"] = theta, x
         with torch.no_grad():
-            p = circuits.qnn(fm, ansatz, 8)(torch.tensor(out["qnn_x"]),
-                                            torch.tensor(theta))[..., 1].numpy()
+            p = circuits.qnn(fm, ansatz, 8)(torch.tensor(x), torch.tensor(theta))[..., 1].numpy()
         out[f"exact_{fm}_{ansatz}"] = p
 
     # kernels: 12 + 12 training and test flows, with the bandwidth chosen by CV
@@ -88,7 +89,7 @@ elif args.step == "run":
     for fm, ansatz in QNN_MODELS:
         qc, _ = qcircuits.qnn_circuit(fm, ansatz, 8, data[f"theta_{fm}_{ansatz}"])
         t = transpile(qc, backend, optimization_level=3, seed_transpiler=0)
-        x = data["qnn_x"]
+        x = data[f"qnn_x_{fm}_{ansatz}"]
         vals = qcircuits.values_for(t, {f"x[{i}]": x[:, i] for i in range(8)})
         pubs.append((t, vals, QNN_SHOTS))
         names.append(f"qnn_{fm}_{ansatz}")

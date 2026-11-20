@@ -53,34 +53,36 @@ for n in sizes:
                     continue   # not a power of two
                 if n_q > 16:
                     continue   # training a 32-qubit statevector model is out of reach here
-                # inputs: angles in [0, pi], or the centred PCA vector for amplitude embedding
-                if fm == "amplitude":
-                    in_tr, in_test = p_tr, p_test
-                else:
-                    in_tr, in_test = np.pi * xs_tr, np.pi * xs_test
                 circuit = circuits.qnn(fm, ansatz, n_q, n_classes)
                 n_theta = circuits.n_params(ansatz, n_q)
+                # scale of the rotation angles, chosen like the kernel bandwidth of the QSVMs
+                # (amplitude embedding normalises its input, so the scale does not matter there)
+                bandwidths = [1.0] if fm == "amplitude" else [0.5, 1.0, 1.5]
 
-                # every learning rate is tried from the same initial parameters (they depend
-                # only on the seed); the lowest validation loss wins
-                best = None   # (model, validation loss, lr, epochs run)
+                # every (c, learning rate) pair is trained from the same initial parameters
+                # (they depend only on the seed); the lowest validation loss wins
+                best = None   # (model, validation loss, lr, epochs run, c)
                 with common.Timer() as t_fit:
-                    for lr in [float(v) for v in args.lrs.split(",")]:
-                        model, loss, history = nets.fit(
-                            lambda: nets.QNN(circuit, n_theta, n_classes, seed), in_tr, y_tr,
-                            n_classes, lr, seed, is_prob=True, max_epochs=100, patience=10)
-                        if best is None or loss < best[1]:
-                            best = (model, loss, lr, len(history))
-                model, _, lr, epochs = best
+                    for c in bandwidths:
+                        in_tr = p_tr if fm == "amplitude" else c * np.pi * xs_tr
+                        for lr in [float(v) for v in args.lrs.split(",")]:
+                            model, loss, history = nets.fit(
+                                lambda: nets.QNN(circuit, n_theta, n_classes, seed), in_tr, y_tr,
+                                n_classes, lr, seed, is_prob=True, max_epochs=100, patience=10)
+                            if best is None or loss < best[1]:
+                                best = (model, loss, lr, len(history), c)
+                model, _, lr, epochs, c = best
+                in_test = p_test if fm == "amplitude" else c * np.pi * xs_test
 
                 with common.Timer() as t_pred:
                     y_pred, scores = nets.predict(model, in_test, n_classes, is_prob=True)
 
-                # theta (the trained parameters) is stored too, so that the trained models can be
-                # run again later with shot noise, a noise model or on hardware
+                # theta (the trained parameters) is stored too: 30_noise.py and 40_hardware.py
+                # run the same models with shot noise, the noise model and on ibm_fez
                 result = common.metrics(y_test, y_pred, scores, args.scenario)
-                result.update({"params": {"lr": lr, "epochs": epochs}, "qubits": n_q, "d": d,
-                               "n_theta": n_theta, "fit_s": t_fit.seconds, "predict_s": t_pred.seconds,
+                result.update({"params": {"lr": lr, "epochs": epochs, "bandwidth": c},
+                               "qubits": n_q, "d": d, "n_theta": n_theta,
+                               "fit_s": t_fit.seconds, "predict_s": t_pred.seconds,
                                "theta": model.theta.detach().numpy().tolist()})
                 common.save_result(args.experiment, config, result, scores, y_pred)
                 print(run_id, round(result["f1_macro"], 4), round(result["mcc"], 4), flush=True)
