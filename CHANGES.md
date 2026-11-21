@@ -19,3 +19,7 @@ The notebooks in `dev/` are the ones used for the first submission and are kept 
 - New scenarios (the five attacks present in both captures vs benign, and multi-class; UDP-Lag is left out because the testing day has only 455 unique UDP-Lag flows), PCA ablation, shot noise, the noise model of an IBM Heron device and small runs on IBM hardware (kernels with two bandwidths on the same flows).
 - Classical SVMs with surrogates of the angle and ZZ kernels (`angle_gauss`, `zz_gauss` in `circuits.kernel_closed_form`), tuned with the same grid as the QSVMs. With 80 flows the angle QSVM was ahead of the RBF SVM only because the grid of gamma of the SVM did not reach the wide kernels of the angle map.
 - The ZZ map with one repetition can be estimated classically by sampling bit strings (check 5 in `01_checks.py`). The hardness conjectured by Havlicek et al. is for two repetitions.
+
+**Note on the angle QNNs**
+
+With angle embedding, the output of the three variational forms is cos(x_r) times a function of the other inputs, where r is the readout qubit (check 8 in `01_checks.py`). The plane x_r = pi/2 is therefore part of the decision boundary whatever the trained parameters, and its position on the data is fixed by the encoding scale. In every run, the predictions of the two-local (qubit 0) and tree tensor QNNs are a threshold on that plane of the first principal component (`50_stats.py`), which is why the two models gave identical results in the first version.
