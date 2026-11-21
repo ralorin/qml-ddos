@@ -1,19 +1,26 @@
 # qml-ddos
 Code related to the research work:
-## “Benchmarking quantum machine learning for detecting DDoS cyber-attacks: a NISQ-era evaluation”  
+## “Is it time to use quantum machine learning for DDoS attack detection? A controlled comparison with classical models”  
 **Ricardo S. Alonso, Guillermo Rivas, Rodrigo Gil-Merino, Diego Valdeolmillos, Javier Prieto**
+
+(First submitted as “Benchmarking quantum machine learning for detecting DDoS cyber-attacks: a NISQ-era evaluation”.)
+
+## Contents
+- `r1/`: code, job scripts and results of the revised version (see `r1/README.md` and `CHANGES.md`).
+- `dev/`: Jupyter notebooks of the first version, kept unchanged.
+
 ## Abstract
-The Internet of Things (IoT) connects billions of resource-constrained devices that are susceptible to *botnet* infections and exploitation in *Distributed Denial of Service* (DDoS) attacks. Although classical machine learning (ML) methods can detect such threats, the practical potential of *Quantum Machine Learning* (QML) for this task remains largely unexplored under controlled experimental conditions. This work presents a systematic benchmarking study comparing classical and quantum supervised learning models for DDoS attack detection using the `CICDDoS2019` dataset. On the classical side, *Support Vector Machines* (SVMs) and *Artificial Neural Networks* (ANNs) are evaluated. On the quantum side, *Quantum Support Vector Machines* (QSVMs) with three different quantum kernels and *Quantum Neural Networks* (QNNs) with three feature maps (*angle embedding*, *amplitude embedding*, *ZZ feature map*) and two variational forms (*two-local*, *tree tensor*) are systematically compared. Experimental results show that, in the current Noisy Intermediate-Scale Quantum (NISQ) era, classical models match or outperform their quantum counterparts. Among quantum approaches, QSVMs outperform QNNs, and *angle embedding* consistently yields the highest *f1-score* across all quantum models. A key finding is that QNN performance depends primarily on the feature map rather than the variational circuit architecture. These results provide an honest baseline for future QML research in cybersecurity and highlight both the current limitations and the design choices that most influence quantum model effectiveness.
+Quantum machine learning (QML) has been proposed for detecting cyber-attacks, but quantum and classical models are often compared under different conditions. This work asks whether it is time to use QML for detecting Distributed Denial of Service (DDoS) attacks on the `CICDDoS2019` dataset. Ten classical models (including random forest, XGBoost, CNN and LSTM), quantum support vector machines (QSVMs) and quantum neural networks (QNNs) built from four feature maps are trained on the same samples of up to 80,000 flows (8,000 for the QSVMs), tuned on the training data, tested on the same flows from another capture day and compared over ten paired repetitions. The quantum models are also run with shot noise, with device noise and on an IBM Heron processor. The best QSVMs come within about one point of the best classical models (macro F1-score of about 0.98 for SYN floods and 0.95 for multi-class detection) without exceeding them, and the shallow QNNs remain well below. Classical SVMs with surrogates of the angle and entangling ZZ kernels agree with the QSVMs on more than 99% of the test flows on average. On hardware, finite sampling and readout errors removed the accuracy of a QSVM whose kernel entries differed by a few thousandths, but not with a larger bandwidth, and training the models with 8,000 flows would take one to over three months of quantum processing time. For this task, the answer is negative. We discuss what a quantum benefit would require and propose checks for future QML benchmarks.
 ## Keywords
-*Internet of Things*, *Distributed Denial of Service*, *quantum machine learning*, *quantum support vector machines*, *quantum neural networks*, *NISQ*, *benchmarking*  
+*Distributed Denial of Service*, *quantum machine learning*, *quantum kernels*, *quantum support vector machines*, *quantum neural networks*, *NISQ*, *benchmarking*  
 ## Main references related to data, methodology and code used in this work
 Combarro, E. F., González-Castillo, S., & Di Meglio, A. (2023). *A Practical Guide to Quantum Machine Learning and Quantum Optimization: Hands-on Approach to Modern Quantum Algorithms*. Packt Publishing Ltd.
 
 Dasari, K. B., & Devarakonda, N. (2022). Detection of TCP-based DDoS attacks with SVM classification with different kernel functions using common uncorrelated feature subsets. *International Journal of Safety and Security Engineering, 12*(2), 239-249.
 
-Hadi, H. J., Hayat, U., Musthaq, N., Hussain, F. B., & Cao, Y. (2022, November). Developing Realistic Distributed Denial of Service (DDoS) Dataset for Machine Learning-based Intrusion Detection System. In *2022 9th International Conference on Internet of Things: Systems, Management and Security (IOTSMS)* (pp. 1-6). IEEE. 
+Sharafaldin, I., Lashkari, A. H., Hakak, S., & Ghorbani, A. A. (2019). Developing realistic distributed denial of service (DDoS) attack dataset and taxonomy. In *2019 International Carnahan Conference on Security Technology (ICCST)* (pp. 1-8). IEEE.
 ## Dataset
-The `CICDDDoS2019` dataset created by Hadi et al. (2022) and used in this work can be obtained through the following URL address where it is described and can be downloaded:  
+The `CICDDoS2019` dataset (Sharafaldin et al., 2019) used in this work can be obtained through the following URL address where it is described and can be downloaded:  
 [https://www.unb.ca/cic/datasets/ddos-2019.html](https://www.unb.ca/cic/datasets/ddos-2019.html)
 ## Note on Master's Thesis
 This work is originally based on the Master’s Thesis:  

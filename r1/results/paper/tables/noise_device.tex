@@ -1,0 +1,30 @@
+\begin{tabular}{lccccccc}
+\hline
+Model & $c$ & Simulation & s.d. & Corr. & F1$_{\mathrm{macro}}$ & MCC & Bal. acc. \\
+\hline
+QSVM, angle & 0.05 & noiseless & 0.001 &  & 0.991 & 0.982 & 0.998 \\
+QSVM, angle &  & FakeFez & 0.005 & 0.25 & 0.764 & 0.529 & 0.748 \\
+QSVM, angle & 0.25 & noiseless & 0.031 &  & 0.991 & 0.982 & 0.998 \\
+QSVM, angle &  & FakeFez & 0.031 & 0.97 & 0.991 & 0.982 & 0.998 \\
+QSVM, angle & 1 & noiseless & 0.248 &  & 0.991 & 0.982 & 0.998 \\
+QSVM, angle &  & FakeFez & 0.243 & 1.00 & 0.991 & 0.982 & 0.998 \\
+QSVM, ZZ & 0.05 & noiseless & 0.178 &  & 0.991 & 0.982 & 0.998 \\
+QSVM, ZZ &  & FakeFez & 0.087 & 0.98 & 0.991 & 0.982 & 0.998 \\
+QSVM, ZZ & 0.25 & noiseless & 0.181 &  & 0.957 & 0.917 & 0.991 \\
+QSVM, ZZ &  & FakeFez & 0.078 & 0.99 & 0.949 & 0.903 & 0.989 \\
+QSVM, ZZ & 1 & noiseless & 0.100 &  & 0.882 & 0.780 & 0.831 \\
+QSVM, ZZ &  & FakeFez & 0.043 & 0.99 & 0.907 & 0.823 & 0.865 \\
+QNN, angle, two-local (v1) &  & noiseless &  &  & 0.953 & 0.909 & 0.933 \\
+QNN, angle, two-local (v1) &  & FakeFez &  &  & 0.930 & 0.861 & 0.928 \\
+QNN, angle, two-local (last) &  & noiseless &  &  & 0.474 & 0.000 & 0.500 \\
+QNN, angle, two-local (last) &  & FakeFez &  &  & 0.474 & -0.007 & 0.500 \\
+QNN, angle, tree tensor &  & noiseless &  &  & 0.953 & 0.909 & 0.933 \\
+QNN, angle, tree tensor &  & FakeFez &  &  & 0.923 & 0.846 & 0.927 \\
+QNN, ZZ, two-local (v1) &  & noiseless &  &  & 0.461 & 0.006 & 0.504 \\
+QNN, ZZ, two-local (v1) &  & FakeFez &  &  & 0.489 & 0.105 & 0.585 \\
+QNN, ZZ, two-local (last) &  & noiseless &  &  & 0.704 & 0.508 & 0.644 \\
+QNN, ZZ, two-local (last) &  & FakeFez &  &  & 0.724 & 0.535 & 0.662 \\
+QNN, ZZ, tree tensor &  & noiseless &  &  & 0.725 & 0.540 & 0.662 \\
+QNN, ZZ, tree tensor &  & FakeFez &  &  & 0.725 & 0.540 & 0.662 \\
+\hline
+\end{tabular}

@@ -1,0 +1,49 @@
+closed form angle n=4: max |diff| = 1.65e-07
+closed form zz_cz n=4: max |diff| = 2.37e-07
+closed form amplitude 2 qubits: max |diff| = 1.77e-07
+closed form angle n=8: max |diff| = 6.36e-07
+closed form zz_cz n=8: max |diff| = 8.54e-08
+closed form amplitude 4 qubits: max |diff| = 1.68e-07
+closed form angle n=16: max |diff| = 1.41e-07
+closed form zz_cz n=16: max |diff| = 2.49e-09
+closed form amplitude 8 qubits: max |diff| = 2.01e-08
+zz_cz c=1.0: single-qubit entanglement entropy, mean 0.0000, min 0.0000, max 0.0000
+zz c=1.0: single-qubit entanglement entropy, mean 0.9605, min 0.0148, max 1.0000
+zz_cz c=0.05: single-qubit entanglement entropy, mean 0.0000, min 0.0000, max 0.0000
+zz c=0.05: single-qubit entanglement entropy, mean 0.7109, min 0.3532, max 0.9939
+light cone angle  two_local       mean |d p / d x_i| = [1.8684e-01 1.1334e-01 1.8648e-17 1.8746e-17 1.3143e-17 1.4008e-17
+ 2.0795e-17 1.2447e-17]
+light cone angle  two_local_last  mean |d p / d x_i| = [7.4650e-05 1.4002e-04 3.4673e-05 6.6407e-05 6.4337e-05 8.4062e-05
+ 5.9581e-05 2.3524e-01]
+light cone angle  tree_tensor     mean |d p / d x_i| = [6.7700e-02 3.6070e-03 3.2005e-02 1.8296e-02 2.6427e-02 3.6091e-04
+ 7.4227e-04 1.7377e-05]
+light cone zz_cz  two_local       mean |d p / d x_i| = [4.0768e-01 7.2367e-02 1.1640e-16 1.2380e-16 1.1865e-16 1.6939e-16
+ 1.3994e-16 1.4421e-16]
+light cone zz_cz  two_local_last  mean |d p / d x_i| = [0.358  0.3583 0.3584 0.3586 0.359  0.3595 0.3602 2.2916]
+light cone zz_cz  tree_tensor     mean |d p / d x_i| = [0.2766 0.19   0.168  0.1095 0.0032 0.0013 0.0042 0.0034]
+light cone zz     two_local       mean |d p / d x_i| = [0.2549 0.1204 0.0381 0.0483 0.0464 0.0691 0.0891 0.0726]
+light cone zz     two_local_last  mean |d p / d x_i| = [0.1023 0.0898 0.0982 0.0659 0.1071 0.1142 0.1209 0.1602]
+light cone zz     tree_tensor     mean |d p / d x_i| = [0.1391 0.2144 0.1425 0.2146 0.1997 0.1912 0.166  0.1443]
+qiskit vs pennylane kernel angle: 0.02350263 0.02350263
+qiskit vs pennylane qnn angle two_local_last: 0.61228553 0.61228553
+qiskit vs pennylane qnn angle tree_tensor: 0.52047477 0.52047477
+qiskit vs pennylane kernel zz: 0.00385204 0.00385204
+qiskit vs pennylane qnn zz two_local_last: 0.48004969 0.48004969
+qiskit vs pennylane qnn zz tree_tensor: 0.56650324 0.56650324
+zz kernel c=0.05: all bit strings, max |diff| = 1.62e-07; mean |error| with 1024 random bit strings = 0.0139, with 1024 shots = 0.0109
+zz kernel c=1.0: all bit strings, max |diff| = 7.29e-09; mean |error| with 1024 random bit strings = 0.0027, with 1024 shots = 0.0020
+surrogate angle c=0.05: mean kernel 0.998, mean |diff| 0.0000, correlation 1.0000
+surrogate zz    c=0.05: mean kernel 0.657, mean |diff| 0.0453, correlation 0.9935
+surrogate angle c=0.1: mean kernel 0.990, mean |diff| 0.0000, correlation 1.0000
+surrogate zz    c=0.1: mean kernel 0.432, mean |diff| 0.0686, correlation 0.9952
+surrogate angle c=0.25: mean kernel 0.942, mean |diff| 0.0004, correlation 1.0000
+surrogate zz    c=0.25: mean kernel 0.240, mean |diff| 0.0473, correlation 0.9961
+surrogate angle c=0.5: mean kernel 0.800, mean |diff| 0.0044, correlation 0.9999
+surrogate zz    c=0.5: mean kernel 0.152, mean |diff| 0.0388, correlation 0.9898
+surrogate angle c=1.0: mean kernel 0.506, mean |diff| 0.0208, correlation 0.9995
+surrogate zz    c=1.0: mean kernel 0.109, mean |diff| 0.0312, correlation 0.9832
+qiskit vs pennylane qnn angle two_local: 0.46821443 0.46821443
+qiskit vs pennylane qnn zz two_local: 0.49060192 0.49060192
+angle two_local       readout 0: max |<Z_r>| at x_r = pi/2 = 2.2e-16; max change of <Z_r>/cos(x_r) between x_r = 0.3 and 2.1 = 5.5e-16
+angle two_local_last  readout 7: max |<Z_r>| at x_r = pi/2 = 2.2e-16; max change of <Z_r>/cos(x_r) between x_r = 0.3 and 2.1 = 5.6e-16
+angle tree_tensor     readout 0: max |<Z_r>| at x_r = pi/2 = 2.2e-16; max change of <Z_r>/cos(x_r) between x_r = 0.3 and 2.1 = 6.1e-16
