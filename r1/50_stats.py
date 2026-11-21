@@ -27,6 +27,8 @@ NAMES = {
     "majority": "Majority class", "stump": "Decision stump", "lr": "LR", "svm": "SVM (RBF)",
     "rf": "RF", "xgb": "XGB", "mlp": "ANN", "mlp_small": "Small ANN",
     "cnn": "1D-CNN", "lstm": "LSTM",
+    "svm_angle_gauss": "SVM, surrogate of angle kernel",
+    "svm_zz_gauss": "SVM, surrogate of ZZ kernel",
     "qsvm_angle": "QSVM, angle", "qsvm_amplitude": "QSVM, amplitude", "qsvm_zz": "QSVM, ZZ",
     "qsvm_zz_cz": "QSVM, ZZ-CZ (v1)",
 }
@@ -37,6 +39,10 @@ for m in MAPS:
     for a in ANS:
         NAMES[f"qnn_{m}_{a}"] = f"QNN, {MAPS[m]}, {ANS[a]}"
 CLASSICAL = ["majority", "stump", "lr", "svm", "rf", "xgb", "mlp", "mlp_small", "cnn", "lstm"]
+# classical SVMs with the Gaussian surrogates of the angle and ZZ kernels. They were added
+# after the main comparison, so they are compared only with their own QSVM and are left out
+# of the other tests.
+SURROGATES = {"svm_angle_gauss": "qsvm_angle", "svm_zz_gauss": "qsvm_zz"}
 
 
 def frame(experiment):
@@ -64,7 +70,7 @@ def fmt(x, digits=3):
     x = np.asarray(x, dtype=float)
     if len(x) == 0 or np.all(np.isnan(x)):
         return "--"
-    return (f"{np.nanmean(x):.{digits}f} $\\pm$ {np.nanstd(x, ddof=1):.{digits}f}" if len(x) > 1
+    return (f"{np.nanmean(x):.{digits}f}\\,$\\pm$\\,{np.nanstd(x, ddof=1):.{digits}f}" if len(x) > 1
             else f"{x[0]:.{digits}f}")
 
 
@@ -80,7 +86,8 @@ def table(df, rows, cols, value, col_label, caption_cols):
              "Model & " + " & ".join(caption_cols) + " \\\\", "\\hline"]
     prev_kind = None
     for m in rows:
-        kind = "c" if m in CLASSICAL else ("k" if m.startswith("qsvm") else "q")
+        kind = ("c" if m in CLASSICAL else "s" if m in SURROGATES
+                else "k" if m.startswith("qsvm") else "q")
         if prev_kind and kind != prev_kind:
             lines.append("\\hline")
         prev_kind = kind
@@ -168,6 +175,7 @@ if len(main):
     for n in sizes:
         an = a[a.n == n]
         piv = an.pivot_table(index="seed", columns="model", values="f1_macro").dropna(axis=1)
+        piv = piv.drop(columns=[m for m in SURROGATES if m in piv])
         if piv.shape[1] > 2 and piv.shape[0] > 2:
             chi2, p = stats.friedmanchisquare(*[piv[c] for c in piv.columns])
             report.append(f"n={n}: Friedman over {piv.shape[1]} models, chi2={chi2:.1f}, p={p:.2e}")
@@ -197,7 +205,7 @@ if len(main):
         if not len(an):
             continue
         cl = an[an.model.isin([c for c in CLASSICAL if c not in ("majority", "stump")])]
-        qu = an[~an.model.isin(CLASSICAL)]
+        qu = an[~an.model.isin(CLASSICAL) & ~an.model.isin(list(SURROGATES))]
         if not len(cl) or not len(qu):
             continue
         bc, bq = cl.loc[cl.f1_macro.idxmax()], qu.loc[qu.f1_macro.idxmax()]
@@ -208,6 +216,27 @@ if len(main):
         c = int(np.sum((pc != y) & (pq == y)))   # only the quantum model is right
         p = stats.binomtest(min(b, c), b + c, 0.5).pvalue if b + c else 1.0
         report.append(f"n={n} seed 0: McNemar {bc.model} vs {bq.model}: b={b} c={c} p={p:.3g}")
+
+    # each QSVM against its classical surrogate: paired Wilcoxon over seeds and agreement
+    # of the predictions on the test flows
+    for n in sizes:
+        for sur, qsvm in SURROGATES.items():
+            pair = a[(a.n == n) & a.model.isin([sur, qsvm])].pivot_table(index="seed", columns="model",
+                                                                          values="f1_macro").dropna()
+            if pair.shape[1] < 2:
+                continue
+            diff = pair[qsvm] - pair[sur]
+            p = stats.wilcoxon(pair[qsvm], pair[sur]).pvalue if np.any(diff != 0) else 1.0
+            agree = []
+            for seed in pair.index:
+                ids = [a[(a.n == n) & (a.model == m) & (a.seed == seed)].run_id.iloc[0]
+                       for m in (qsvm, sur)]
+                preds = [np.load(f"{common.RESULTS_PATH}/main/pred/{i}.npz")["y_pred"] for i in ids]
+                agree.append(np.mean(preds[0] == preds[1]))
+            report.append(f"n={n}: {qsvm} {pair[qsvm].mean():.4f} vs {sur} {pair[sur].mean():.4f}: "
+                          f"mean diff {diff.mean():+.4f}, Wilcoxon p={p:.3g}; same prediction on "
+                          f"{100 * np.mean(agree):.2f} % of the test flows "
+                          f"(min over seeds {100 * np.min(agree):.2f} %)")
 
     # two-way ANOVA on the QNNs (feature map x variational form). Descriptive only: eta2 is the
     # share of the total sum of squares of the macro F1 that goes to each term.
@@ -317,18 +346,47 @@ if len(shots):
                                     "\\hline", head, "\\hline"]
                                    + rows + ["\\hline", "\\end{tabular}"]) + "\n")
 
-# device noise (FakeFez): one row per model and simulation (noiseless or noisy)
+# device noise (FakeFez): one row per model, bandwidth and simulation (noiseless or noisy).
+# For the kernels, the spread (s.d.) of the test kernel and its correlation with the exact one.
 dev = frame("noise_device")
 if len(dev):
-    lines = ["\\begin{tabular}{lcccc}", "\\hline",
-             "Model & Simulation & F1$_{\\mathrm{macro}}$ & MCC & Bal. acc. \\\\", "\\hline"]
+    if "bandwidth" not in dev:
+        dev["bandwidth"] = np.nan
+    lines = ["\\begin{tabular}{lccccccc}", "\\hline",
+             "Model & $c$ & Simulation & s.d. & Corr. & "
+             "F1$_{\\mathrm{macro}}$ & MCC & Bal. acc. \\\\", "\\hline"]
     for m in order(dev.model.unique()):
-        for noise in ["exact", "device"]:
-            r = dev[(dev.model == m) & (dev.noise == noise)]
-            if len(r):
+        dm = dev[dev.model == m]
+        cv_c = None
+        if m.startswith("qsvm"):
+            # the first run used the bandwidth chosen by CV (seed 0, n = 8000); later runs store it
+            cv_c = main[(main.scenario == "syn") & (main.pca == "8") & (main.model == m)
+                        & (main.n == 8000) & (main.seed == 0)].params.iloc[0]["bandwidth"]
+            dm = dm.assign(bandwidth=dm.bandwidth.fillna(cv_c))
+        for c in sorted(dm.bandwidth.unique()) if cv_c is not None else [None]:
+            dc = dm if c is None else dm[dm.bandwidth == c]
+            # kernels saved by 30_noise.py, named after its tags (e.g. kernels_angle_c1.npz)
+            k = None
+            if c is not None:
+                tag = m[5:] if c == cv_c else f"{m[5:]}_c{c:g}"
+                kpath = f"{common.RESULTS_PATH}/noise_device/kernels_{tag}.npz"
+                k = np.load(kpath) if os.path.exists(kpath) else None
+            for noise in ["exact", "device"]:
+                r = dc[dc.noise == noise]
+                if not len(r):
+                    continue
                 r = r.iloc[0]
-                lines.append(f"{NAMES.get(m, m)} & {'noiseless' if noise == 'exact' else 'FakeFez'} & "
-                             f"{r.f1_macro:.3f} & {r.mcc:.3f} & {r.balanced_accuracy:.3f} \\\\")
+                sd, corr = "", ""
+                if k is not None:
+                    kt = k["exact_test"] if noise == "exact" else k["device_test"]
+                    sd = f"{kt.std():.3f}"
+                    if noise == "device":
+                        corr = f"{np.corrcoef(k['exact_test'].ravel(), kt.ravel())[0, 1]:.2f}"
+                c_txt = f"{c:g}" if (c is not None and noise == "exact") else ""
+                lines.append(f"{NAMES.get(m, m)} & {c_txt} & "
+                             f"{'noiseless' if noise == 'exact' else 'FakeFez'} & "
+                             f"{sd} & {corr} & {r.f1_macro:.3f} & {r.mcc:.3f} & "
+                             f"{r.balanced_accuracy:.3f} \\\\")
     lines += ["\\hline", "\\end{tabular}"]
     write("noise_device", "\n".join(lines) + "\n")
     path = f"{common.RESULTS_PATH}/noise_device/transpiled_FakeFez.json"
@@ -341,31 +399,42 @@ hw_path = f"{common.RESULTS_PATH}/hardware/hardware_ibm_fez.json"
 if os.path.exists(hw_path):
     hw = pd.DataFrame(json.load(open(hw_path)))
     tr = json.load(open(f"{common.RESULTS_PATH}/hardware/transpiled_ibm_fez.json"))
-    lines = ["\\begin{tabular}{lccccc}", "\\hline",
-             "Model & 2-qubit gates & Execution & Bal. acc. & MCC & AUC \\\\", "\\hline"]
-    for m in hw.model.unique():
-        # gate counts are stored by circuit name: qnn_... or kernel_<feature map>
-        key = m if m.startswith("qnn") else "kernel_" + m.split("_", 1)[1]
+    inp = np.load(f"{common.RESULTS_PATH}/hardware/hw_inputs.npz")
+    lines = ["\\begin{tabular}{lcccccc}", "\\hline",
+             "Model & 2-qubit gates & Execution & Corr. & Bal. acc. & MCC & AUC \\\\", "\\hline"]
+    qnns = [m for m in hw.model.unique() if m.startswith("qnn")]
+    qsvms = sorted(m for m in hw.model.unique() if m.startswith("qsvm"))
+    for m in qnns + qsvms:
+        if m.startswith("qsvm"):
+            # correlation between the measured and the exact entries of the test kernel
+            name = m[5:]
+            k = np.load(f"{common.RESULTS_PATH}/hardware/kernels_ibm_fez_{name}.npz")["k_test"]
+            ex = inp[f"kexact_test_{name}"]
+            corr = np.corrcoef(ex.ravel(), k.ravel())[0, 1]
+            label = f"QSVM, {MAPS[name.split('_')[0]]}, $c={float(inp[f'bandwidth_{name}']):g}$"
+            report.append(f"hardware kernel {name}: exact mean {ex.mean():.4f} sd {ex.std():.4f}; "
+                          f"ibm_fez mean {k.mean():.4f} sd {k.std():.4f}; correlation {corr:.3f}")
+            key = "kernel_" + name
+        else:
+            # correlation between the measured and the exact output probabilities
+            bits = np.load(f"{common.RESULTS_PATH}/hardware/bits_ibm_fez_{m}.npy")
+            p_hw = (bits[..., 0] & 1).mean(axis=-1)
+            corr = np.corrcoef(inp["exact_" + m[4:]], p_hw)[0, 1]
+            label, key = NAMES.get(m, m), m
         for src in ["exact", "hardware"]:
             r = hw[(hw.model == m) & (hw.source == src)].iloc[0]
             gates = tr[key]["two_qubit"] if src == "hardware" else ""
             where = "noiseless" if src == "exact" else "ibm\\_fez"
-            lines.append(f"{NAMES.get(m, m)} & {gates} & {where} & "
+            c_txt = f"{corr:.2f}" if src == "hardware" else ""
+            lines.append(f"{label} & {gates} & {where} & {c_txt} & "
                          f"{r.balanced_accuracy:.3f} & {r.mcc:.3f} & {r.roc_auc:.3f} \\\\")
     lines += ["\\hline", "\\end{tabular}"]
     write("hardware", "\n".join(lines) + "\n")
-    # the measured kernels against the exact ones, for the report
-    inp = np.load(f"{common.RESULTS_PATH}/hardware/hw_inputs.npz")
-    for fm in ["angle", "zz"]:
-        k = np.load(f"{common.RESULTS_PATH}/hardware/kernels_ibm_fez_{fm}.npz")
-        ex = inp[f"kexact_test_{fm}"]
-        report.append(f"hardware kernel {fm}: exact mean {ex.mean():.4f} sd {ex.std():.4f}; ibm_fez mean "
-                      f"{k['k_test'].mean():.4f} sd {k['k_test'].std():.4f}; correlation "
-                      f"{np.corrcoef(ex.ravel(), k['k_test'].ravel())[0, 1]:.3f}")
 
 # ---- QPU time and cost estimates ------------------------------------------------
-# seconds per shot measured on ibm_fez (347 s of QPU time for 1,261,200 shots); 96 USD per minute
-SECONDS_PER_SHOT, USD_PER_SECOND, SHOTS = 347 / 1261200, 96 / 60, 1000
+# seconds per shot measured on ibm_fez (490 s of QPU time for 1,772,400 shots in all our runs);
+# 96 USD per minute
+SECONDS_PER_SHOT, USD_PER_SECOND, SHOTS = 490 / 1772400, 96 / 60, 1000
 if len(main):
     a = main[(main.scenario == "syn") & (main.pca == "8")]
     # predicting one flow with a QSVM needs one kernel entry per support vector
