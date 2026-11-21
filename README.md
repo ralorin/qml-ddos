@@ -1,11 +1,18 @@
 # qml-ddos
 Code related to the research work:
-## “Benchmarking quantum machine learning for detecting DDoS cyber-attacks: a NISQ-era evaluation”  
+## “Is it time to use quantum machine learning for DDoS attack detection? A controlled comparison with classical models”  
 **Ricardo S. Alonso, Guillermo Rivas, Rodrigo Gil-Merino, Diego Valdeolmillos, Javier Prieto**
+
+(First submitted as “Benchmarking quantum machine learning for detecting DDoS cyber-attacks: a NISQ-era evaluation”.)
+
+## Contents
+- `r1/`: code, job scripts and results of the revised version (see `r1/README.md` and `CHANGES.md`).
+- `dev/`: Jupyter notebooks of the first version, kept unchanged.
+
 ## Abstract
-The Internet of Things (IoT) connects billions of resource-constrained devices that are susceptible to *botnet* infections and exploitation in *Distributed Denial of Service* (DDoS) attacks. Although classical machine learning (ML) methods can detect such threats, the practical potential of *Quantum Machine Learning* (QML) for this task remains largely unexplored under controlled experimental conditions. This work presents a systematic benchmarking study comparing classical and quantum supervised learning models for DDoS attack detection using the `CICDDoS2019` dataset. On the classical side, *Support Vector Machines* (SVMs) and *Artificial Neural Networks* (ANNs) are evaluated. On the quantum side, *Quantum Support Vector Machines* (QSVMs) with three different quantum kernels and *Quantum Neural Networks* (QNNs) with three feature maps (*angle embedding*, *amplitude embedding*, *ZZ feature map*) and two variational forms (*two-local*, *tree tensor*) are systematically compared. Experimental results show that, in the current Noisy Intermediate-Scale Quantum (NISQ) era, classical models match or outperform their quantum counterparts. Among quantum approaches, QSVMs outperform QNNs, and *angle embedding* consistently yields the highest *f1-score* across all quantum models. A key finding is that QNN performance depends primarily on the feature map rather than the variational circuit architecture. These results provide an honest baseline for future QML research in cybersecurity and highlight both the current limitations and the design choices that most influence quantum model effectiveness.
+Quantum machine learning (QML) has been proposed for detecting cyber-attacks, but quantum and classical models are often compared under different conditions. This work asks whether it is time to use QML for detecting Distributed Denial of Service (DDoS) attacks, using the `CICDDoS2019` dataset. Ten classical models, including random forest, XGBoost, CNN and LSTM, and two families of quantum models, support vector machines with four quantum kernels (QSVMs) and quantum neural networks with three feature maps and three variational forms (QNNs), are trained on the same samples of 80 to 80,000 flows, tuned on the training data only, tested on the same flows from a different capture day and compared over ten repetitions with paired statistical tests. The quantum models are also evaluated with shot noise, with the noise model of an IBM Heron processor and on the processor itself. The QSVMs reach the accuracy of the best classical models but do not exceed it, and the QNNs remain well below. The best QSVMs use kernels that have closed classical expressions or bandwidths at which quantum kernels behave like smooth classical kernels, and the results of the QNNs depend on whether the informative inputs reach the measured qubit. On hardware, noise destroyed the QSVM that performed best in simulation, and training any of the models on current processors would take weeks to months of quantum processing time.
 ## Keywords
-*Internet of Things*, *Distributed Denial of Service*, *quantum machine learning*, *quantum support vector machines*, *quantum neural networks*, *NISQ*, *benchmarking*  
+*Distributed Denial of Service*, *quantum machine learning*, *quantum kernels*, *quantum support vector machines*, *quantum neural networks*, *NISQ*, *benchmarking*  
 ## Main references related to data, methodology and code used in this work
 Combarro, E. F., González-Castillo, S., & Di Meglio, A. (2023). *A Practical Guide to Quantum Machine Learning and Quantum Optimization: Hands-on Approach to Modern Quantum Algorithms*. Packt Publishing Ltd.
 
