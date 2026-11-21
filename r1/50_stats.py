@@ -256,7 +256,8 @@ if len(main) and len(pca):
                              & main.n.isin(pca.n.unique())]])
     p["d"] = p.pca.replace({"none": "79"}).astype(int)
     for n in sorted(pca.n.unique()):
-        pn = p[p.n == n]
+        # only the models of the ablation at this size (the main experiment adds their d = 8 column)
+        pn = p[(p.n == n) & p.model.isin(pca[pca.n == n].model.unique())]
         dims = sorted(pn.d.unique())
         write(f"pca_f1_{n}", table(pn, order(pn.model.unique()), dims, "f1_macro", "d",
                                    [("no PCA" if x == 79 else f"$d={x}$") for x in dims]))

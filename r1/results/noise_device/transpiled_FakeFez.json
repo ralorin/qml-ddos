@@ -1,0 +1,48 @@
+{
+ "kernel_angle": {
+  "depth": 8,
+  "two_qubit": 0,
+  "ops": {
+   "rz": 40,
+   "sx": 16,
+   "measure": 8,
+   "barrier": 1
+  }
+ },
+ "kernel_zz": {
+  "depth": 412,
+  "two_qubit": 202,
+  "ops": {
+   "sx": 354,
+   "rz": 310,
+   "cz": 202,
+   "x": 16,
+   "measure": 8,
+   "barrier": 1
+  }
+ },
+ "qnn_angle_two_local": {
+  "depth": 30,
+  "two_qubit": 7
+ },
+ "qnn_angle_two_local_last": {
+  "depth": 31,
+  "two_qubit": 7
+ },
+ "qnn_angle_tree_tensor": {
+  "depth": 28,
+  "two_qubit": 10
+ },
+ "qnn_zz_two_local": {
+  "depth": 226,
+  "two_qubit": 115
+ },
+ "qnn_zz_two_local_last": {
+  "depth": 230,
+  "two_qubit": 115
+ },
+ "qnn_zz_tree_tensor": {
+  "depth": 268,
+  "two_qubit": 124
+ }
+}

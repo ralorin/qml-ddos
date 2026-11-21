@@ -1,1 +1,3 @@
 desktop.ini
+__pycache__/
+r1/results/*/pred/

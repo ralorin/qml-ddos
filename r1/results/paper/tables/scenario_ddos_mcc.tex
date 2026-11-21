@@ -1,0 +1,25 @@
+\begin{tabular}{lcc}
+\hline
+Model & $d=8$ & $d=16$ \\
+\hline
+Majority class & 0.000 $\pm$ 0.000 & 0.000 $\pm$ 0.000 \\
+Decision stump & 0.924 $\pm$ 0.074 & 0.924 $\pm$ 0.074 \\
+LR & 0.958 $\pm$ 0.008 & 0.952 $\pm$ 0.015 \\
+SVM (RBF) & 0.968 $\pm$ 0.022 & 0.968 $\pm$ 0.011 \\
+RF & 0.979 $\pm$ 0.003 & 0.979 $\pm$ 0.005 \\
+XGB & 0.974 $\pm$ 0.005 & 0.973 $\pm$ 0.008 \\
+ANN & 0.977 $\pm$ 0.001 & 0.966 $\pm$ 0.014 \\
+Small ANN & 0.967 $\pm$ 0.009 & 0.959 $\pm$ 0.012 \\
+1D-CNN & 0.972 $\pm$ 0.005 & 0.971 $\pm$ 0.007 \\
+LSTM & 0.957 $\pm$ 0.010 & 0.859 $\pm$ 0.302 \\
+\hline
+QSVM, angle & 0.979 $\pm$ 0.002 & 0.973 $\pm$ 0.007 \\
+QSVM, amplitude & 0.979 $\pm$ 0.001 & 0.976 $\pm$ 0.005 \\
+QSVM, ZZ & 0.965 $\pm$ 0.022 & 0.971 $\pm$ 0.004 \\
+\hline
+QNN, angle, two-local (last) & 0.002 $\pm$ 0.007 & -- \\
+QNN, angle, tree tensor & 0.040 $\pm$ 0.127 & -- \\
+QNN, ZZ, two-local (last) & 0.330 $\pm$ 0.226 & -- \\
+QNN, ZZ, tree tensor & 0.451 $\pm$ 0.210 & -- \\
+\hline
+\end{tabular}
