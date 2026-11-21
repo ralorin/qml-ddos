@@ -16,4 +16,6 @@ The notebooks in `dev/` are the ones used for the first submission and are kept 
 - The two-local QNN reads qubit 0, and with one repetition only qubits 0 and 1 can affect that qubit. A variant reading the last qubit was added.
 - Kernels are computed from exact statevectors (one Gram matrix instead of one circuit per entry) and the kernel bandwidth is tuned.
 - Macro F1 and MCC are the main metrics; attack is now the positive class.
-- New scenarios (all six common attacks vs benign, and multi-class), PCA ablation, shot noise, the noise model of an IBM Heron device and a small run on IBM hardware.
+- New scenarios (the five attacks present in both captures vs benign, and multi-class; UDP-Lag is left out because the testing day has only 455 unique UDP-Lag flows), PCA ablation, shot noise, the noise model of an IBM Heron device and small runs on IBM hardware (kernels with two bandwidths on the same flows).
+- Classical SVMs with surrogates of the angle and ZZ kernels (`angle_gauss`, `zz_gauss` in `circuits.kernel_closed_form`), tuned with the same grid as the QSVMs. With 80 flows the angle QSVM was ahead of the RBF SVM only because the grid of gamma of the SVM did not reach the wide kernels of the angle map.
+- The ZZ map with one repetition can be estimated classically by sampling bit strings (check 5 in `01_checks.py`). The hardness conjectured by Havlicek et al. is for two repetitions.

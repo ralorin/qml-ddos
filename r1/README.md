@@ -7,12 +7,12 @@ Code used for the revised version of the article. The notebooks of the first ver
 | Script | What it does |
 |---|---|
 | `00_extract.py` | Reads the original CSV files of both captures (`01-12`, `03-11`), removes the network-dependent columns, NaN/inf rows and duplicates, pools the benign flows of all files and keeps the attacks present in both days. Writes `data/day_01-12.parquet`, `data/day_03-11.parquet` and the counts per class. |
-| `01_checks.py` | Checks: closed forms of the kernels, entanglement of the ZZ map with CZ and CNOT, light cone of the QNN readouts, PennyLane vs Qiskit. |
+| `01_checks.py` | Checks: closed forms of the kernels, entanglement of the ZZ map with CZ and CNOT, light cone of the QNN readouts, PennyLane vs Qiskit, classical sampling of the ZZ kernel and accuracy of the kernel surrogates. |
 | `10_classical.py` | Classical models (majority, decision stump, LR, SVM, RF, XGB, ANN, small ANN, 1D-CNN, LSTM). |
-| `20_qsvm.py` | QSVMs with angle, amplitude, ZZ and ZZ-CZ kernels. |
+| `20_qsvm.py` | QSVMs with angle, amplitude, ZZ and ZZ-CZ kernels; with `--maps angle_gauss,zz_gauss`, classical SVMs with the surrogates of the angle and ZZ kernels. |
 | `21_qnn.py` | QNNs: three feature maps x three variational forms. |
-| `30_noise.py` | Shot noise and the noise model of `ibm_fez` (Qiskit Aer). |
-| `40_hardware.py` | Runs on IBM hardware (prepare on the cluster, run on a machine with the IBM account, collect). |
+| `30_noise.py` | Shot noise and the noise model of `ibm_fez` (Qiskit Aer); `--bandwidths` evaluates the kernels with fixed bandwidths on the same flows. |
+| `40_hardware.py` | Runs on IBM hardware (prepare on the cluster, run on a machine with the IBM account, collect). The kernels were run with the bandwidth chosen by CV and, in a second session (`--only kernel_angle_c1,kernel_zz_c1`), with c = 1. |
 | `50_stats.py` | Tables, figures and statistical tests of the article. |
 
 `common.py` has the data handling, preprocessing and metrics, `circuits.py` the PennyLane circuits, `qcircuits.py` the Qiskit ones and `nets.py` the PyTorch models and the training loop.
