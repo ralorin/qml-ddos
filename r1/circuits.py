@@ -150,7 +150,22 @@ def kernel_from_states(sa, sb):
 
 
 def kernel_closed_form(feature_map, a, b, chunk=256):
-    """Classical expressions of the kernels; they give the same numbers as the circuits."""
+    """Classical expressions of the kernels; they give the same numbers as the circuits.
+    angle_gauss and zz_gauss are not exact: they are the classical surrogates of the angle
+    and ZZ kernels."""
+    if feature_map in ("angle_gauss", "zz_gauss"):
+        # angle: prod cos^2(d_i / 2) ~ exp(-|d|^2 / 4).
+        # ZZ, one repetition: <phi(a)|phi(b)> is the mean over random bit strings of
+        # exp(i * phase difference), and if that phase is close to Gaussian,
+        # |mean|^2 ~ exp(-variance), where the variance is the squared distance between the
+        # circuit angles of a and b (see zz_angles)
+        if feature_map == "angle_gauss":
+            fa, fb, s = a, b, 0.25
+        else:
+            fa, fb, s = zz_angles(a), zz_angles(b), 1.0
+        # squared distances |fa - fb|^2 for every pair, without building the differences
+        d2 = (fa ** 2).sum(axis=1)[:, None] + (fb ** 2).sum(axis=1)[None, :] - 2 * fa @ fb.T
+        return np.exp(-s * np.clip(d2, 0, None))
     if feature_map == "amplitude":
         a = a / np.linalg.norm(a, axis=1, keepdims=True)
         b = b / np.linalg.norm(b, axis=1, keepdims=True)
@@ -168,6 +183,13 @@ def kernel_closed_form(feature_map, a, b, chunk=256):
         d = a[i:i + chunk, None, :] - b[None, :, :]
         k[i:i + chunk] = np.exp(np.sum(np.log(np.cos(d / 2) ** 2 + 1e-300), axis=2))
     return k
+
+
+def zz_angles(x):
+    # angles of the ZZ map: x_i on each qubit and (pi - x_i)(pi - x_j) on each pair i < j.
+    # The state is exp(-i sum_k angle_k P_k)|+...+>, with P_k = Z_i or Z_i Z_j
+    i, j = np.triu_indices(x.shape[1], 1)
+    return np.hstack([x, (np.pi - x[:, i]) * (np.pi - x[:, j])])
 
 
 def zz_cz_phases(x):

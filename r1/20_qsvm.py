@@ -3,6 +3,8 @@
 # Kernel bandwidth (scale of the rotation angles) and C are chosen by 5-fold CV
 # on the training sample. For angle embedding with more than 16 features the
 # closed-form expression of the kernel is used (exactly the same function).
+# angle_gauss and zz_gauss are classical SVMs with the Gaussian surrogates of the angle and
+# ZZ kernels (circuits.kernel_closed_form), tuned with the same grid as the QSVMs.
 #
 # e.g.  python 20_qsvm.py --sizes 800 --maps angle,zz --jobs 16
 
@@ -31,13 +33,15 @@ a, b = args.seeds.split("-")
 seeds = range(int(a), int(b) + 1)
 pca = None if args.pca == "none" else int(args.pca)
 
+SURROGATES = ["angle_gauss", "zz_gauss"]
+
 x_test_raw, y_test = common.test_set(args.scenario)
 done = common.done_runs(args.experiment)
 
 
 def kernels(fm, in_tr, in_test, n_q):
     # training kernel (n x n) and test kernel (n_test x n), as SVC(kernel="precomputed") wants them
-    if fm == "angle" and n_q > 16:
+    if fm in SURROGATES or (fm == "angle" and n_q > 16):
         return (circuits.kernel_closed_form(fm, in_tr, in_tr),
                 circuits.kernel_closed_form(fm, in_test, in_tr))
     s_tr = circuits.states(fm, in_tr, n_q)
@@ -52,13 +56,14 @@ for n in sizes:
         d = xs_tr.shape[1]
 
         for fm in args.maps.split(","):
-            config = {"scenario": args.scenario, "model": "qsvm_" + fm, "n": n, "pca": args.pca,
+            model_name = ("svm_" if fm in SURROGATES else "qsvm_") + fm
+            config = {"scenario": args.scenario, "model": model_name, "n": n, "pca": args.pca,
                       "seed": seed}
             run_id = "_".join(str(config[k]) for k in sorted(config))
             if run_id in done:
                 continue
             n_q = circuits.n_qubits(fm, d)
-            if fm.startswith("zz") and n_q > 16:
+            if fm in ("zz", "zz_cz") and n_q > 16:
                 continue   # not simulable with these sample sizes
 
             # The inputs are scaled to [0, c pi]. Each bandwidth c gives a different kernel, and C
