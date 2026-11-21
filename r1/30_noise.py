@@ -4,6 +4,9 @@
 #          QNN: the trained circuit is evaluated with S shots.
 #  device: Qiskit Aer with the noise model of an IBM Heron device (FakeFez by default),
 #          after transpiling the circuits to its native gates and connectivity.
+#          --bandwidths cv uses the bandwidth chosen by CV in the main experiment; fixed values
+#          (e.g. --bandwidths 0.25,1 --no_qnn) evaluate the kernels on the same flows with
+#          other bandwidths.
 #
 # Both parts read the results of the main experiment (bandwidths and trained QNN parameters),
 # so they can only run after 20_qsvm.py and 21_qnn.py.
@@ -26,6 +29,9 @@ parser.add_argument("--seeds", default="0-9")                 # the device part 
 parser.add_argument("--backend", default="FakeFez")           # fake backend from qiskit_ibm_runtime
 parser.add_argument("--n_kernel", type=int, default=300)      # train and test size, device-noise QSVM
 parser.add_argument("--n_qnn_test", type=int, default=2000)   # test flows, device-noise QNNs
+parser.add_argument("--maps", default="angle,zz")             # kernels of the device part
+parser.add_argument("--bandwidths", default="cv")             # "cv" or a list such as 0.25,1
+parser.add_argument("--no_qnn", action="store_true")          # device part: kernels only
 parser.add_argument("--jobs", type=int, default=16)
 args = parser.parse_args()
 
@@ -162,15 +168,19 @@ else:
     # QSVM: small kernel, same subset sizes for the exact and the noisy version
     i_tr = stratified_subset(y_tr, args.n_kernel, rng)
     i_te = stratified_subset(y_test, args.n_kernel, rng)
-    for fm in ["angle", "zz"]:
-        c = main_run("qsvm_" + fm, 8000, seed)["params"]["bandwidth"]   # chosen by CV
+    # the QNN test flows are drawn here as well, so that they do not change
+    i_q = stratified_subset(y_test, args.n_qnn_test, rng)
+    kernel_runs = [(fm, bw) for fm in args.maps.split(",") for bw in args.bandwidths.split(",")]
+    for fm, bw in kernel_runs:
+        c = main_run("qsvm_" + fm, 8000, seed)["params"]["bandwidth"] if bw == "cv" else float(bw)
+        tag = fm if bw == "cv" else f"{fm}_c{bw}"
         x1, x2 = c * np.pi * xs_tr[i_tr], c * np.pi * xs_test[i_te]
 
         # a single transpiled circuit serves every kernel entry; only the parameter values change
         qc, pa, pb = qcircuits.kernel_circuit(fm, 8)
         t = transpile(qc, backend, optimization_level=3, seed_transpiler=0)
         ops = t.count_ops()
-        info["kernel_" + fm] = {
+        info["kernel_" + tag] = {
             "depth": t.depth(),
             "two_qubit": int(sum(v for k, v in ops.items() if k in ("cz", "ecr", "cx"))),
             "ops": {k: int(v) for k, v in ops.items()}}
@@ -205,18 +215,19 @@ else:
                            "kernel_mae_vs_exact": float(np.mean(np.abs(ktr - exact_tr)))})
             config = {"model": "qsvm_" + fm, "noise": label, "backend": args.backend,
                       "n": args.n_kernel, "seed": seed}
+            if bw != "cv":
+                config["bandwidth"] = c
             common.save_result(experiment, config, result)
             print(config, round(result["f1_macro"], 4), result["kernel_mae_vs_exact"], flush=True)
-        # both kernels are saved, to compare them later
-        np.savez_compressed(f"{common.RESULTS_PATH}/{experiment}/kernels_{fm}.npz",
+        # both kernels are saved; 50_stats.py takes the spread and the correlation from them
+        np.savez_compressed(f"{common.RESULTS_PATH}/{experiment}/kernels_{tag}.npz",
                             device_tr=k_tr, exact_tr=exact_tr,
                             device_test=k_test, exact_test=exact_test,
                             y_tr=y_tr[i_tr], y_test=y_test[i_te])
 
     # QNN: models trained without noise (n = 8000), evaluated on a test subset
     import torch
-    i_q = stratified_subset(y_test, args.n_qnn_test, rng)
-    for fm in ["angle", "zz"]:
+    for fm in [] if args.no_qnn else ["angle", "zz"]:
         for ansatz in ["two_local", "two_local_last", "tree_tensor"]:
             run = main_run(f"qnn_{fm}_{ansatz}", 8000, seed)
             theta = np.array(run["theta"])
@@ -243,5 +254,12 @@ else:
                 common.save_result(experiment, config, result)
                 print(config, round(result["f1_macro"], 4), flush=True)
 
-    with open(f"{common.RESULTS_PATH}/{experiment}/transpiled_{args.backend}.json", "w") as f:
+    # keep what earlier runs wrote in this file
+    path = f"{common.RESULTS_PATH}/{experiment}/transpiled_{args.backend}.json"
+    try:
+        with open(path) as f:
+            info = {**json.load(f), **info}
+    except FileNotFoundError:
+        pass
+    with open(path, "w") as f:
         json.dump(info, f, indent=1)
