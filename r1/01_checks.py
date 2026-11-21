@@ -3,9 +3,13 @@
 #  2. the ZZ feature map with CZ (first version) produces product states
 #  3. light cone: with readout on qubit 0, the two-local QNN only depends on x0 and x1
 #  4. PennyLane and Qiskit versions of the circuits give the same numbers
+#  5. the ZZ kernel with one repetition can be estimated classically by sampling bit strings
+#  6. how close the classical surrogates (angle_gauss, zz_gauss) are to the exact kernels
 #
 # Everything is printed and also written to results/checks.txt, where the numbers quoted in
 # the article come from. Random inputs use a fixed seed, so the file is the same on every run.
+
+import itertools
 
 import numpy as np
 import pennylane as qml
@@ -45,25 +49,27 @@ for n in [4, 8, 16]:
            f"max |diff| = {np.max(np.abs(k_circ - k_closed)):.2e}")
 
 
-# 2. entanglement of the two versions of the ZZ feature map: largest entropy of a single
-#    qubit, in bits (0 if no qubit is entangled with the rest, 1 for a maximally entangled one)
-def max_single_qubit_entropy(state, n):
-    out = 0.0
+# 2. entanglement of the two versions of the ZZ feature map (entropy of each qubit, in bits),
+#    with angles in [0, pi] (c = 1) and in [0, 0.05 pi]
+#    0 for a qubit that is not entangled with the rest, 1 for a maximally entangled one
+def single_qubit_entropies(state, n):
+    out = []
     psi = state.reshape([2] * n)
     for w in range(n):
         # reduced density matrix of qubit w, and its von Neumann entropy
         m = np.moveaxis(psi, w, 0).reshape(2, -1)
         ev = np.clip(np.linalg.eigvalsh(m @ m.conj().T).real, 1e-15, 1)
-        out = max(out, float(-(ev * np.log2(ev)).sum()))
+        out.append(float(-(ev * np.log2(ev)).sum()))
     return out
 
 
-x = np.pi * rng.random((20, 8))   # 20 random inputs, angles in [0, pi]
-for fm in ["zz_cz", "zz"]:
-    s = circuits.states(fm, x, 8)
-    ent = [max_single_qubit_entropy(v, 8) for v in s]
-    report(f"{fm}: mean max single-qubit entanglement entropy = {np.mean(ent):.4f} "
-           f"(max {np.max(ent):.4f})")
+u = rng.random((20, 8))
+for c in [1.0, 0.05]:
+    for fm in ["zz_cz", "zz"]:
+        s = circuits.states(fm, c * np.pi * u, 8)
+        ent = np.array([single_qubit_entropies(v, 8) for v in s])
+        report(f"{fm} c={c}: single-qubit entanglement entropy, mean {ent.mean():.4f}, "
+               f"min {ent.min():.4f}, max {ent.max():.4f}")
 
 
 # 3. light cone: derivative of the QNN output with respect to each input feature.
@@ -107,6 +113,49 @@ for fm in ["angle", "zz"]:
         p1_q = Statevector(qc.assign_parameters({xp: xa})).probabilities([r])[1]
         p1_p = circuits.qnn(fm, ansatz, 8)(torch.tensor(xa), torch.tensor(theta))[1].item()
         report(f"qiskit vs pennylane qnn {fm} {ansatz}: {p1_q:.8f} {p1_p:.8f}")
+
+
+# 5. ZZ map with one repetition: the state is exp(-i sum_k F_k(x) P_k)|+...+>, with
+#    F = circuits.zz_angles and P_k = Z_i or Z_i Z_j, so <phi(a)|phi(b)> is the mean over the
+#    2^n bit strings z of exp(i w(z).(F(a) - F(b))), where w(z) = (z_i, z_i z_j) with z_i = +-1.
+#    Averaging over all 2^n strings gives the exact kernel; averaging over M random strings
+#    gives a classical estimate, compared here with M shots of the circuit.
+def zz_overlap(a, b, z):
+    i, j = np.triu_indices(len(a), 1)
+    w = np.hstack([z, z[:, i] * z[:, j]])
+    f = circuits.zz_angles(np.stack([a, b]))
+    return np.exp(1j * w @ (f[0] - f[1])).mean()
+
+
+all_z = 1.0 - 2 * np.array(list(itertools.product([0, 1], repeat=8)))   # the 256 strings, as +-1
+M = 1024   # random bit strings for the classical estimate, and shots for the circuit
+for c in [0.05, 1.0]:
+    xa, xb = c * np.pi * rng.random((200, 8)), c * np.pi * rng.random((200, 8))
+    sa, sb = circuits.states("zz", xa, 8), circuits.states("zz", xb, 8)
+    exact = np.abs(np.sum(sa.conj() * sb, axis=1)) ** 2
+    k_all = np.array([abs(zz_overlap(a, b, all_z)) ** 2 for a, b in zip(xa, xb)])
+    k_mc = np.array([abs(zz_overlap(a, b, rng.choice([-1.0, 1.0], size=(M, 8)))) ** 2
+                     for a, b in zip(xa, xb)])
+    k_shots = rng.binomial(M, np.clip(exact, 0, 1)) / M
+    report(f"zz kernel c={c}: all bit strings, max |diff| = {np.max(np.abs(k_all - exact)):.2e}; "
+           f"mean |error| with {M} random bit strings = {np.mean(np.abs(k_mc - exact)):.4f}, "
+           f"with {M} shots = {np.mean(np.abs(k_shots - exact)):.4f}")
+
+
+# 6. classical surrogates against the exact kernels, on 300 flows of a training sample
+#    (scenario A, d = 8). Only off-diagonal entries are compared: the diagonal is 1 in both.
+x_raw, _ = common.train_set(800, "syn", 0)
+z, _, _, _ = common.preprocess(x_raw, x_raw[:10], 8)   # only the training part is needed
+z = z[:300]
+off = ~np.eye(len(z), dtype=bool)
+for c in [0.05, 0.1, 0.25, 0.5, 1.0]:
+    for fm in ["angle", "zz"]:
+        s = circuits.states(fm, c * np.pi * z, 8)
+        k = circuits.kernel_from_states(s, s)[off]
+        g = circuits.kernel_closed_form(fm + "_gauss", c * np.pi * z, c * np.pi * z)[off]
+        report(f"surrogate {fm:5s} c={c}: mean kernel {k.mean():.3f}, "
+               f"mean |diff| {np.mean(np.abs(k - g)):.4f}, "
+               f"correlation {np.corrcoef(k, g)[0, 1]:.4f}")
 
 with open(common.RESULTS_PATH + "/checks.txt", "w") as f:
     f.write("\n".join(lines) + "\n")
