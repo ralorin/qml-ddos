@@ -5,6 +5,10 @@
 #  4. PennyLane and Qiskit versions of the circuits give the same numbers
 #  5. the ZZ kernel with one repetition can be estimated classically by sampling bit strings
 #  6. how close the classical surrogates (angle_gauss, zz_gauss) are to the exact kernels
+#  7. PennyLane and Qiskit for the two-local QNN of the first version (also run with the
+#     noise model)
+#  8. angle embedding: the QNN output is cos(x_r) times a function of the other inputs
+#     (r = readout qubit)
 #
 # Everything is printed and also written to results/checks.txt, where the numbers quoted in
 # the article come from. Random inputs use a fixed seed, so the file is the same on every run.
@@ -156,6 +160,39 @@ for c in [0.05, 0.1, 0.25, 0.5, 1.0]:
         report(f"surrogate {fm:5s} c={c}: mean kernel {k.mean():.3f}, "
                f"mean |diff| {np.mean(np.abs(k - g)):.4f}, "
                f"correlation {np.corrcoef(k, g)[0, 1]:.4f}")
+
+
+# 7. PennyLane vs Qiskit, two-local read on the first qubit
+for fm in ["angle", "zz"]:
+    xa = np.pi * rng.random(8)
+    theta = 2 * np.pi * rng.random(circuits.n_params("two_local", 8))
+    qc, xp = qcircuits.qnn_circuit(fm, "two_local", 8, theta)
+    qc = qc.remove_final_measurements(inplace=False)
+    p1_q = Statevector(qc.assign_parameters({xp: xa})).probabilities([0])[1]
+    p1_p = circuits.qnn(fm, "two_local", 8)(torch.tensor(xa), torch.tensor(theta))[1].item()
+    report(f"qiskit vs pennylane qnn {fm} two_local: {p1_q:.8f} {p1_p:.8f}")
+
+
+# 8. With angle embedding, the gates after the embedding are R_Y and CNOT and the readout qubit
+#    is always the control (two_local) or always the target (two_local_last, tree_tensor) of its
+#    CNOTs, so in the Heisenberg picture its Pauli factor stays in {X, Z}. Since <X> = 0 after
+#    R_X(x)|0>, <Z_r> = cos(x_r) B(other inputs, theta): the output is exactly 1/2 at
+#    x_r = pi/2, and <Z_r> / cos(x_r) does not depend on x_r.
+#    Below, x_r is set to pi/2, 0.3 and 2.1 on the same 50 random inputs.
+for ansatz in ["two_local", "two_local_last", "tree_tensor"]:
+    circuit = circuits.qnn("angle", ansatz, 8)
+    r = qcircuits.readout_wires(ansatz, 8)[0]
+    theta = torch.tensor(2 * np.pi * rng.random(circuits.n_params(ansatz, 8)))
+    x = np.pi * rng.random((50, 8))
+    z = {}   # x_r -> <Z_r> = 1 - 2 P(1)
+    for xr in [np.pi / 2, 0.3, 2.1]:
+        x[:, r] = xr
+        with torch.no_grad():
+            z[xr] = (1 - 2 * circuit(torch.tensor(x), theta)[..., 1]).numpy()
+    ratio_diff = np.max(np.abs(z[0.3] / np.cos(0.3) - z[2.1] / np.cos(2.1)))
+    report(f"angle {ansatz:15s} readout {r}: "
+           f"max |<Z_r>| at x_r = pi/2 = {np.max(np.abs(z[np.pi / 2])):.1e}; "
+           f"max change of <Z_r>/cos(x_r) between x_r = 0.3 and 2.1 = {ratio_diff:.1e}")
 
 with open(common.RESULTS_PATH + "/checks.txt", "w") as f:
     f.write("\n".join(lines) + "\n")

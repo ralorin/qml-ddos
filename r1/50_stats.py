@@ -238,6 +238,33 @@ if len(main):
                           f"{100 * np.mean(agree):.2f} % of the test flows "
                           f"(min over seeds {100 * np.min(agree):.2f} %)")
 
+    # angle QNNs: <Z_r> = cos(x_r) B (check 8 in 01_checks.py), so p = 1/2 on the plane
+    # z_r = 1/(2c) whatever the parameters. Agreement of the trained models with a threshold on
+    # that plane alone, on the common test set.
+    # (x_r = c pi z_r, so x_r = pi/2 is z_r = 1/(2c). Which side of the plane is predicted as
+    # attack depends on the parameters, hence the max below.)
+    x_test_syn, _ = common.test_set("syn")
+    agree = {}
+    for n in sizes:
+        for seed in sorted(a.seed.unique()):
+            runs_ns = a[(a.n == n) & (a.seed == seed)
+                        & a.model.isin(["qnn_angle_two_local", "qnn_angle_tree_tensor",
+                                        "qnn_angle_two_local_last"])]
+            if not len(runs_ns):
+                continue
+            # same preprocessing as in the run, to get the scaled test features z
+            x_tr, _ = common.train_set(n, "syn", int(seed))
+            _, xs_test, _, _ = common.preprocess(x_tr, x_test_syn, 8)
+            for _, run in runs_ns.iterrows():
+                r = 7 if run.model.endswith("last") else 0   # readout qubit
+                rule = xs_test[:, r] >= 1 / (2 * run.params["bandwidth"])
+                pred = np.load(f"{common.RESULTS_PATH}/main/pred/{run.run_id}.npz")["y_pred"].astype(bool)
+                agree.setdefault(run.model, []).append(max(np.mean(pred == rule), np.mean(pred != rule)))
+    for m, v in agree.items():
+        report.append(f"{m}: predictions equal to a threshold at z_r = 1/(2c) on "
+                      f"{100 * np.mean(v):.2f} % of the test flows "
+                      f"on average (min {100 * np.min(v):.2f} %, {len(v)} runs)")
+
     # two-way ANOVA on the QNNs (feature map x variational form). Descriptive only: eta2 is the
     # share of the total sum of squares of the macro F1 that goes to each term.
     import statsmodels.api as sm
@@ -320,6 +347,24 @@ if len(sc):
                                            [f"$d={c}$" for c in cols]))
         write(f"scenario_{scen}_mcc", table(s, order(s.model.unique()), cols, "mcc", "pca",
                                             [f"$d={c}$" for c in cols]))
+        # QSVMs against the best classical model (without the reference rules), paired over seeds
+        for d_ in cols:
+            sd_ = s[s.pca == d_]
+            piv = sd_.pivot_table(index="seed", columns="model", values="f1_macro").dropna(axis=1)
+            classical = [c for c in piv.columns if c in CLASSICAL and c not in ("majority", "stump")]
+            best = piv[classical].mean().idxmax()
+            pvals = []
+            for q in [c for c in piv.columns if c.startswith("qsvm")]:
+                diff = piv[best] - piv[q]
+                pvals.append((q, diff.mean(),
+                              stats.wilcoxon(piv[best], piv[q]).pvalue if np.any(diff != 0) else 1.0))
+            pvals.sort(key=lambda t: t[2])
+            for i, (q, dm, p) in enumerate(pvals):
+                # Holm, as in the main experiment
+                p_holm = min(1.0, max(pp * (len(pvals) - j)
+                                      for j, (_, _, pp) in enumerate(pvals[:i + 1])))
+                report.append(f"scenario {scen}, d={d_}: best classical {best} vs {q}: "
+                              f"mean diff F1m={dm:+.4f}, Wilcoxon p={p:.3g}, Holm p={p_holm:.3g}")
 
     # multi-class: recall of each class, averaged over seeds
     m = sc[sc.scenario == "multi"]
