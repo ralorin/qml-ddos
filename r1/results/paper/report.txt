@@ -144,6 +144,24 @@ n=8000 seed 0: McNemar svm vs qsvm_zz: b=2 c=0 p=0.5
 
 n=80000 seed 0: McNemar rf vs qnn_angle_two_local: b=1821 c=25 p=0
 
+n=80: qsvm_angle 0.9635 vs svm_angle_gauss 0.9617: mean diff +0.0018, Wilcoxon p=1; same prediction on 99.86 % of the test flows (min over seeds 98.94 %)
+
+n=80: qsvm_zz 0.9443 vs svm_zz_gauss 0.9385: mean diff +0.0058, Wilcoxon p=0.232; same prediction on 99.23 % of the test flows (min over seeds 98.56 %)
+
+n=800: qsvm_angle 0.9741 vs svm_angle_gauss 0.9735: mean diff +0.0007, Wilcoxon p=0.75; same prediction on 99.95 % of the test flows (min over seeds 99.61 %)
+
+n=800: qsvm_zz 0.9759 vs svm_zz_gauss 0.9745: mean diff +0.0014, Wilcoxon p=0.652; same prediction on 99.78 % of the test flows (min over seeds 98.58 %)
+
+n=8000: qsvm_angle 0.9799 vs svm_angle_gauss 0.9821: mean diff -0.0022, Wilcoxon p=0.156; same prediction on 99.88 % of the test flows (min over seeds 99.55 %)
+
+n=8000: qsvm_zz 0.9770 vs svm_zz_gauss 0.9830: mean diff -0.0060, Wilcoxon p=0.203; same prediction on 99.54 % of the test flows (min over seeds 98.26 %)
+
+qnn_angle_two_local: predictions equal to a threshold at z_r = 1/(2c) on 100.00 % of the test flows on average (min 100.00 %, 40 runs)
+
+qnn_angle_two_local_last: predictions equal to a threshold at z_r = 1/(2c) on 99.74 % of the test flows on average (min 92.75 %, 40 runs)
+
+qnn_angle_tree_tensor: predictions equal to a threshold at z_r = 1/(2c) on 100.00 % of the test flows on average (min 100.00 %, 40 runs)
+
 n=80: two-way ANOVA on QNN F1m
               sum_sq     df        F  PR(>F)    eta2
 C(fm)         0.8430    3.0  30.6981     0.0  0.2528
@@ -224,6 +242,30 @@ qsvm_zz_cz      80    0.05     9
                       0.50     1
                       1.00     1
 
+scenario ddos, d=8: best classical rf vs qsvm_zz: mean diff F1m=+0.0071, Wilcoxon p=0.0488, Holm p=0.146
+
+scenario ddos, d=8: best classical rf vs qsvm_amplitude: mean diff F1m=+0.0003, Wilcoxon p=0.492, Holm p=0.984
+
+scenario ddos, d=8: best classical rf vs qsvm_angle: mean diff F1m=+0.0003, Wilcoxon p=0.557, Holm p=0.984
+
+scenario ddos, d=16: best classical rf vs qsvm_zz: mean diff F1m=+0.0043, Wilcoxon p=0.00977, Holm p=0.0293
+
+scenario ddos, d=16: best classical rf vs qsvm_angle: mean diff F1m=+0.0033, Wilcoxon p=0.0273, Holm p=0.0547
+
+scenario ddos, d=16: best classical rf vs qsvm_amplitude: mean diff F1m=+0.0015, Wilcoxon p=0.16, Holm p=0.16
+
+scenario multi, d=8: best classical rf vs qsvm_amplitude: mean diff F1m=+0.0074, Wilcoxon p=0.00195, Holm p=0.00586
+
+scenario multi, d=8: best classical rf vs qsvm_angle: mean diff F1m=+0.0085, Wilcoxon p=0.00195, Holm p=0.00586
+
+scenario multi, d=8: best classical rf vs qsvm_zz: mean diff F1m=+0.0116, Wilcoxon p=0.00195, Holm p=0.00586
+
+scenario multi, d=16: best classical rf vs qsvm_angle: mean diff F1m=+0.0069, Wilcoxon p=0.0137, Holm p=0.041
+
+scenario multi, d=16: best classical rf vs qsvm_amplitude: mean diff F1m=+0.0050, Wilcoxon p=0.084, Holm p=0.168
+
+scenario multi, d=16: best classical rf vs qsvm_zz: mean diff F1m=+0.0070, Wilcoxon p=0.105, Holm p=0.168
+
 multi-class recall per class (BENIGN, Syn, UDP, LDAP, MSSQL, NetBIOS):
 cnn: [0.988, 0.989, 0.982, 0.912, 0.91, 0.934]
 lr: [0.984, 0.989, 0.992, 0.899, 0.77, 0.678]
@@ -287,11 +329,47 @@ transpiled circuits (FakeFez): {
  "qnn_zz_tree_tensor": {
   "depth": 268,
   "two_qubit": 124
+ },
+ "kernel_angle_c0.25": {
+  "depth": 8,
+  "two_qubit": 0,
+  "ops": {
+   "rz": 40,
+   "sx": 16,
+   "measure": 8,
+   "barrier": 1
+  }
+ },
+ "kernel_angle_c1": {
+  "depth": 8,
+  "two_qubit": 0,
+  "ops": {
+   "rz": 40,
+   "sx": 16,
+   "measure": 8,
+   "barrier": 1
+  }
+ },
+ "kernel_zz_c1": {
+  "depth": 412,
+  "two_qubit": 202,
+  "ops": {
+   "sx": 354,
+   "rz": 310,
+   "cz": 202,
+   "x": 16,
+   "measure": 8,
+   "barrier": 1
+  }
  }
 }
 
 hardware kernel angle: exact mean 0.9979 sd 0.0015; ibm_fez mean 0.9700 sd 0.0101; correlation 0.213
 
+hardware kernel angle_c1: exact mean 0.4819 sd 0.2759; ibm_fez mean 0.4754 sd 0.2720; correlation 0.996
+
 hardware kernel zz: exact mean 0.6406 sd 0.2022; ibm_fez mean 0.2912 sd 0.0816; correlation 0.946
+
+hardware kernel zz_c1: exact mean 0.0811 sd 0.2287; ibm_fez mean 0.0227 sd 0.0547; correlation 0.989
 
 median support vectors QSVM-ZZ n=8000: 137.0

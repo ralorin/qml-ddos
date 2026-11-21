@@ -52,5 +52,15 @@
   "circuits": 852
  },
  "total_shots": 1261200,
- "estimated_seconds": 451.42
+ "estimated_seconds": 451.42,
+ "kernel_angle_c1": {
+  "depth": 8,
+  "two_qubit": 0,
+  "circuits": 852
+ },
+ "kernel_zz_c1": {
+  "depth": 422,
+  "two_qubit": 192,
+  "circuits": 852
+ }
 }

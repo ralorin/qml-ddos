@@ -1,16 +1,20 @@
-\begin{tabular}{lccccc}
+\begin{tabular}{lcccccc}
 \hline
-Model & 2-qubit gates & Execution & Bal. acc. & MCC & AUC \\
+Model & 2-qubit gates & Execution & Corr. & Bal. acc. & MCC & AUC \\
 \hline
-QNN, angle, tree tensor &  & noiseless & 0.916 & 0.842 & 0.934 \\
-QNN, angle, tree tensor & 13 & ibm\_fez & 0.896 & 0.797 & 0.935 \\
-QNN, ZZ, tree tensor &  & noiseless & 0.672 & 0.448 & 0.988 \\
-QNN, ZZ, tree tensor & 119 & ibm\_fez & 0.740 & 0.556 & 0.978 \\
-QNN, angle, two-local (last) &  & noiseless & 0.500 & 0.000 & 0.346 \\
-QNN, angle, two-local (last) & 7 & ibm\_fez & 0.496 & -0.063 & 0.410 \\
-QSVM, angle &  & noiseless & 0.958 & 0.920 & 1.000 \\
-QSVM, angle & 0 & ibm\_fez & 0.583 & 0.177 & 0.740 \\
-QSVM, ZZ &  & noiseless & 0.958 & 0.920 & 1.000 \\
-QSVM, ZZ & 192 & ibm\_fez & 0.958 & 0.920 & 1.000 \\
+QNN, angle, tree tensor &  & noiseless &  & 0.916 & 0.842 & 0.934 \\
+QNN, angle, tree tensor & 13 & ibm\_fez & 1.00 & 0.896 & 0.797 & 0.935 \\
+QNN, ZZ, tree tensor &  & noiseless &  & 0.672 & 0.448 & 0.988 \\
+QNN, ZZ, tree tensor & 119 & ibm\_fez & 0.93 & 0.740 & 0.556 & 0.978 \\
+QNN, angle, two-local (last) &  & noiseless &  & 0.500 & 0.000 & 0.346 \\
+QNN, angle, two-local (last) & 7 & ibm\_fez & 0.99 & 0.496 & -0.063 & 0.410 \\
+QSVM, angle, $c=0.05$ &  & noiseless &  & 0.958 & 0.920 & 1.000 \\
+QSVM, angle, $c=0.05$ & 0 & ibm\_fez & 0.21 & 0.583 & 0.177 & 0.740 \\
+QSVM, angle, $c=1$ &  & noiseless &  & 0.958 & 0.920 & 1.000 \\
+QSVM, angle, $c=1$ & 0 & ibm\_fez & 1.00 & 1.000 & 1.000 & 1.000 \\
+QSVM, ZZ, $c=0.05$ &  & noiseless &  & 0.958 & 0.920 & 1.000 \\
+QSVM, ZZ, $c=0.05$ & 192 & ibm\_fez & 0.95 & 0.958 & 0.920 & 1.000 \\
+QSVM, ZZ, $c=1$ &  & noiseless &  & 0.792 & 0.642 & 1.000 \\
+QSVM, ZZ, $c=1$ & 192 & ibm\_fez & 0.99 & 0.792 & 0.642 & 0.958 \\
 \hline
 \end{tabular}

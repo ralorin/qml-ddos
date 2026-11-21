@@ -1,0 +1,19 @@
+C:\Users\ralor\.conda\envs\qk2\lib\site-packages\requests\__init__.py:86: RequestsDependencyWarning: Unable to find acceptable character detection dependency (chardet or charset_normalizer).
+  warnings.warn(
+{
+ "kernel_angle_c1": {
+  "depth": 8,
+  "two_qubit": 0,
+  "circuits": 852
+ },
+ "kernel_zz_c1": {
+  "depth": 422,
+  "two_qubit": 192,
+  "circuits": 852
+ },
+ "total_shots": 511200,
+ "estimated_seconds": 182.92
+}
+{'kernel_angle_c1': 'dc0qlm5hdvas73bjtjvg', 'kernel_zz_c1': 'dc0qlmeq4uuc73a30ua0'}
+kernel_angle_c1 (852, 300, 1) usage 0
+kernel_zz_c1 (852, 300, 1) usage 0
