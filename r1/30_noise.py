@@ -180,17 +180,14 @@ else:
         qc, pa, pb = qcircuits.kernel_circuit(fm, 8)
         t = transpile(qc, backend, optimization_level=3, seed_transpiler=0)
         ops = t.count_ops()
-        info["kernel_" + tag] = {
-            "depth": t.depth(),
-            "two_qubit": int(sum(v for k, v in ops.items() if k in ("cz", "ecr", "cx"))),
-            "ops": {k: int(v) for k, v in ops.items()}}
-        order = [p.name for p in t.parameters]
+        info["kernel_" + tag] = {"depth": t.depth(), "two_qubit": qcircuits.two_qubit_count(t),
+                                "ops": {k: int(v) for k, v in ops.items()}}
 
         def values(u, v):
-            # rows of u go to the parameters a[i], rows of v to b[i], in the order of t.parameters
+            # rows of u go to the parameters a[i], rows of v to b[i]
             named = {**{f"a[{i}]": u[:, i] for i in range(8)},
                      **{f"b[{i}]": v[:, i] for i in range(8)}}
-            return np.stack([named[nm] for nm in order], axis=1)
+            return qcircuits.values_for(t, named)
 
         # training kernel: upper triangle with the diagonal (each entry measured once), then
         # mirrored; test kernel: every (test, training) pair
@@ -233,16 +230,13 @@ else:
             theta = np.array(run["theta"])
             qc, xp = qcircuits.qnn_circuit(fm, ansatz, 8, theta)
             t = transpile(qc, backend, optimization_level=3, seed_transpiler=0)
-            ops = t.count_ops()
-            info[f"qnn_{fm}_{ansatz}"] = {"depth": t.depth(), "two_qubit": int(sum(
-                v for k, v in ops.items() if k in ("cz", "ecr", "cx")))}
+            info[f"qnn_{fm}_{ansatz}"] = {"depth": t.depth(),
+                                          "two_qubit": qcircuits.two_qubit_count(t)}
 
-            # P(1) of the readout with the noise model, and without noise on the same flows;
-            # the inputs go in the order of the parameters of the transpiled circuit (x[i] -> column i)
-            order = [p.name for p in t.parameters]
+            # P(1) of the readout with the noise model, and without noise on the same flows
             xin = run["params"]["bandwidth"] * np.pi * xs_test[i_q]
-            vals = np.stack([xin[:, int(nm[2:-1])] for nm in order], axis=1)
-            p_dev = one_probability(t, vals)
+            p_dev = one_probability(
+                t, qcircuits.values_for(t, {f"x[{i}]": xin[:, i] for i in range(8)}))
             with torch.no_grad():
                 p_exact = circuits.qnn(fm, ansatz, 8)(torch.tensor(xin),
                                                       torch.tensor(theta))[..., 1].numpy()

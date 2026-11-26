@@ -50,7 +50,7 @@ class LSTMNet(nn.Module):
 
 
 class QNN(nn.Module):
-    """Wraps a PennyLane circuit that returns probabilities. Binary: the circuit gives
+    """Wraps a PennyLane circuit that returns probabilities. Binary: the output is
     P(readout = 1). Multi-class: probabilities of the first n_classes basis states,
     renormalised."""
     def __init__(self, circuit, n_theta, n_classes, seed):

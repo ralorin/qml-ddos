@@ -194,7 +194,7 @@ if len(main):
         k = len(pvals)
         for i, (q, dm, p) in enumerate(pvals):
             # Holm: i-th smallest p times (k - i), made monotone with a running maximum
-            p_holm = min(1.0, max(p * (k - j) for j, (_, _, p) in enumerate(pvals[:i + 1])))
+            p_holm = min(1.0, max(pp * (k - j) for j, (_, _, pp) in enumerate(pvals[:i + 1])))
             report.append(f"n={n}: best classical {best} vs {q}: mean diff F1m={dm:+.4f}, "
                           f"Wilcoxon p={p:.3g}, Holm p={p_holm:.3g}")
 
