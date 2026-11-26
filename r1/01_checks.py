@@ -16,7 +16,6 @@
 import itertools
 
 import numpy as np
-import pennylane as qml
 import torch
 
 import common
