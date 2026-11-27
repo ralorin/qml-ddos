@@ -1,5 +1,6 @@
 # Classical baselines. Hyperparameters are chosen with 5-fold stratified CV on the
-# training sample only (sklearn models) or with early stopping on 20 % of it (torch models).
+# training sample only (sklearn models). The torch models use early stopping on 20 % of it,
+# and the same split picks the learning rate.
 # The test set is the fixed one from the second day.
 #
 # e.g.  python 10_classical.py --sizes 800 --seeds 0-9 --models lr,svm --jobs 16

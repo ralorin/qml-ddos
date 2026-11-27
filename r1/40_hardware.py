@@ -1,13 +1,14 @@
 # Small validation on IBM hardware (Open plan, 10 min of QPU per 28 days).
-#   prepare (HPC):  inputs of the circuits, trained parameters and exact values -> hw_inputs.npz
+#   prepare (cluster): inputs of the circuits, trained parameters and exact values -> hw_inputs.npz
 #   run (local machine with the IBM account): transpile, submit in batch mode, save the bits
 #   collect:        metrics from the hardware bits, compared with the exact values
 #
 # QNN: models trained without noise (syn, n = 8000, 8 PCA components, seed 0), evaluated on
 #      250 test flows (125 attack, 125 benign) with 1000 shots.
-# QSVM: 24 training and 24 test flows (12 + 12), every kernel entry measured with 300 shots.
-#       First run: bandwidth chosen by CV for seed 0 (c = 0.05 for both kernels). Second run, on the
-#       same flows: c = 1, the value chosen most often for the angle kernel with 8000 flows.
+# QSVM: 24 training and 24 test flows (12 + 12), every off-diagonal kernel entry measured
+#       with 300 shots. First run: bandwidth chosen by CV for seed 0 (c = 0.05 for both
+#       kernels). Second run, on the same flows: c = 1, the value chosen most often for the
+#       angle kernel with 8000 flows.
 #
 # The three steps read and write their files in --folder, which is copied between the
 # cluster and the local machine.
@@ -34,7 +35,7 @@ QNN_SHOTS, KERNEL_SHOTS = 1000, 300
 os.makedirs(args.folder, exist_ok=True)
 
 if args.step == "prepare":
-    # runs where the results of the main experiment are (the cluster), needs torch and PennyLane
+    # runs where the results of the main experiment are (the cluster); needs torch and PennyLane
     import torch
     import common
     import circuits
@@ -176,6 +177,7 @@ else:
     for fm, ansatz in QNN_MODELS:
         name = f"qnn_{fm}_{ansatz}"
         arr = np.load(f"{args.folder}/bits_{args.backend}_{name}.npy")
+        # one byte per shot, and the readout is its lowest bit (as in 30_noise.py)
         p_hw = (arr[..., 0] & 1).mean(axis=-1)
         y = data["qnn_y"]
         for label, p in {"exact": data[f"exact_{fm}_{ansatz}"], "hardware": p_hw}.items():

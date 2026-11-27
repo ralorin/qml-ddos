@@ -1,9 +1,9 @@
 # Reads the original CICDDoS2019 CSV files of both days and keeps:
-#  - every benign flow, from all the files of the day (the benign traffic of a single
-#    file is small: only 374 flows in 01-12/Syn.csv)
+#  - every unique benign flow, from all the files of the day (the benign traffic of a single
+#    file is small: the first version used only the 374 benign flows of 01-12/Syn.csv)
 #  - the flows of the attacks that appear in both days
 # Columns that identify the network are removed, then rows with NaN/inf and duplicated rows.
-# Attacks are kept up to MAX_PER_ATTACK unique flows per day (random, fixed seed).
+# The attacks in ATTACKS are kept up to MAX_PER_ATTACK unique flows per day (random, fixed seed).
 #
 # Usage: python 00_extract.py [day ...]   (both days if none is given)
 

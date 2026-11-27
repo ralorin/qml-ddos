@@ -117,8 +117,9 @@ def train_set(n, scenario, seed):
 
 
 def preprocess(x_tr, x_test, n_components):
-    """Min-max scaling fitted on training data, PCA (n_components=None keeps the 79 features)
-    and a second min-max so that every model receives values in [0, 1].
+    """Min-max scaling fitted on training data, PCA (with n_components=None there is no PCA
+    and the 79 features are only centred) and a second min-max so that every classical model
+    receives values in [0, 1].
     Also returns the centred PCA output, which is what amplitude embedding uses."""
     from sklearn.preprocessing import MinMaxScaler
     from sklearn.decomposition import PCA
@@ -173,7 +174,8 @@ def metrics(y_true, y_pred, scores, scenario):
         })
         if scores is not None:
             out["roc_auc"] = m.roc_auc_score(y_true, scores)
-            # benign is the minority class, so its precision-recall curve is the informative one
+            # benign is the minority class, so its precision-recall curve is the informative one;
+            # the scores rank attack, hence 1 - y_true and -scores
             out["pr_auc_benign"] = m.average_precision_score(1 - y_true, -scores)
 
     # numpy scalars to plain floats before they go to json
@@ -208,7 +210,8 @@ def load_results(experiment):
 
 
 def done_runs(experiment):
-    # the scripts skip these, so a job can be resubmitted after a timeout
+    # 10_classical.py, 20_qsvm.py and 21_qnn.py skip these, so a job can be resubmitted
+    # after a timeout
     return {r["run_id"] for r in load_results(experiment)}
 
 

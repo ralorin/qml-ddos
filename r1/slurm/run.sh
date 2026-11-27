@@ -5,8 +5,9 @@
 #SBATCH --output=../logs/%x_%j.out
 #SBATCH --error=../logs/%x_%j.err
 
-# Generic launcher: sbatch -J name -c 8 --mem=32G -t 12:00:00 slurm/run.sh 10_classical.py --sizes 800
-# (submit from the code folder; the logs go to ../logs, named after the job name and id)
+# Generic launcher, submitted from the code folder, e.g.
+#   sbatch -J name -c 8 --mem=32G -t 12:00:00 slurm/run.sh 10_classical.py --sizes 800
+# The logs go to ../logs, named after the job name and id.
 
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate qmlddos

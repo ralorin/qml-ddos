@@ -1,11 +1,15 @@
 #!/bin/bash
 # Submits the experiments of the revision (run from the code folder, after 00_extract.py).
-# Small jobs are grouped; the slow ones (QNNs with 80,000 flows, 16-qubit circuits) are split by seed.
-# The noise runs read the results of the main experiment, and 50_stats.py reads everything,
-# so they were launched once the jobs above had finished. The IBM runs are in 40_hardware.py.
+# Small jobs are grouped; the slow ones (QNNs with 80,000 flows, 16-qubit circuits) are
+# split by seed.
+# The noise runs (near the end) read the results of the main experiment, so we submitted them
+# by hand once those jobs had finished; running this file as it is would start them too early.
+# 50_stats.py, commented out at the end, needs everything, including the IBM runs of
+# 40_hardware.py.
 #
-# --nice=100 lowers the priority of the long jobs, since the cluster is shared.
-# A job that hits its time limit can be submitted again: the runs already saved are skipped.
+# --nice=100 lowers the priority of most jobs, since the cluster is shared.
+# A job that hits its time limit can be submitted again: 10_classical.py, 20_qsvm.py and
+# 21_qnn.py skip the runs already saved.
 
 sbatch -p short -J checks -c 8 --mem=32G -t 2:00:00 slurm/run.sh 01_checks.py
 
@@ -60,7 +64,8 @@ done
 # noise (after the main experiment) -----------------------------------------
 sbatch --nice=100 -p short -J noise_shots -c 16 --mem=64G -t 04:00:00 slurm/run.sh 30_noise.py --part shots --n 800 --seeds 0-9 --jobs 16
 sbatch --nice=100 -p short -J noise_device -c 32 --mem=64G -t 04:00:00 slurm/run.sh 30_noise.py --part device --seeds 0-0 --jobs 32
-# same flows, fixed bandwidths, kernels only (the ZZ kernel with c = 1 was run apart with 32 cores)
+# same flows, fixed bandwidths, kernels only (the ZZ kernel with c = 1 in its own job,
+# with 32 cores)
 sbatch -p medium -J noise_dev_angle -c 16 --mem=64G -t 12:00:00 slurm/run.sh 30_noise.py --part device --seeds 0-0 --maps angle --bandwidths 0.25,1 --no_qnn
 sbatch -p medium -J noise_dev_zz -c 16 --mem=64G -t 12:00:00 slurm/run.sh 30_noise.py --part device --seeds 0-0 --maps zz --bandwidths 0.25 --no_qnn
 sbatch -p medium -J noise_dev_zz1 -c 32 --mem=64G -t 12:00:00 slurm/run.sh 30_noise.py --part device --seeds 0-0 --maps zz --bandwidths 1 --no_qnn --jobs 32

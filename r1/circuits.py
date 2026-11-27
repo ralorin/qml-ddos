@@ -87,8 +87,9 @@ def tree_tensor(theta, wires):
             t += 1
 
 
-# two_local reads qubit 0, as in the first version; its light cone only contains
-# qubits 0 and 1. two_local_last reads the last qubit, whose light cone is the whole register.
+# two_local reads qubit 0, as in the first version; in the variational form its light cone
+# only contains qubits 0 and 1. two_local_last reads the last qubit, whose light cone is the
+# whole register.
 ANSATZE = {"two_local": two_local, "two_local_last": two_local, "tree_tensor": tree_tensor}
 
 
@@ -125,8 +126,8 @@ def qnn(feature_map, ansatz, n, n_classes=2):
 
 def states(feature_map, x, n):
     # statevectors of the feature map for every row of x, shape (len(x), 2^n), complex64.
-    # small circuits: default.qubit with the whole batch at once;
-    # from 12 qubits lightning.qubit sample by sample is much faster (same states)
+    # Small circuits go through default.qubit in batches; from 12 qubits lightning.qubit,
+    # one sample at a time, is much faster (same states)
     dev = qml.device("default.qubit" if n < 12 else "lightning.qubit", wires=n)
 
     @qml.qnode(dev)
@@ -150,9 +151,9 @@ def kernel_from_states(sa, sb):
 
 
 def kernel_closed_form(feature_map, a, b, chunk=256):
-    """Classical expressions of the kernels; they give the same numbers as the circuits.
-    angle_gauss and zz_gauss are not exact: they are the classical surrogates of the angle
-    and ZZ kernels."""
+    """Classical expressions of the angle, amplitude and ZZ-CZ kernels; they give the same
+    numbers as the circuits (the ZZ map with CNOT has none). angle_gauss and zz_gauss are
+    not exact: they are the classical surrogates of the angle and ZZ kernels."""
     if feature_map in ("angle_gauss", "zz_gauss"):
         # angle: prod cos^2(d_i / 2) ~ exp(-|d|^2 / 4).
         # ZZ, one repetition: <phi(a)|phi(b)> is the mean over random bit strings of
@@ -181,6 +182,8 @@ def kernel_closed_form(feature_map, a, b, chunk=256):
     for i in range(0, len(a), chunk):
         # chunk rows of a at a time: d has shape (chunk, len(b), number of qubits)
         d = a[i:i + chunk, None, :] - b[None, :, :]
+        # product over qubits as exp(sum of logs); 1e-300 avoids log(0) when two angles
+        # differ by exactly pi
         k[i:i + chunk] = np.exp(np.sum(np.log(np.cos(d / 2) ** 2 + 1e-300), axis=2))
     return k
 

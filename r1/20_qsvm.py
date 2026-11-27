@@ -1,10 +1,11 @@
-# QSVM with fidelity kernels. The kernel matrix is computed from the simulated
-# statevectors (equivalent to the compute-uncompute circuit without shot noise).
-# Kernel bandwidth (scale of the rotation angles) and C are chosen by 5-fold CV
-# on the training sample. For angle embedding with more than 16 features the
-# closed-form expression of the kernel is used (exactly the same function).
-# angle_gauss and zz_gauss are classical SVMs with the Gaussian surrogates of the angle and
-# ZZ kernels (circuits.kernel_closed_form), tuned with the same grid as the QSVMs.
+# QSVM with fidelity kernels. The kernel matrix is computed from the simulated statevectors
+# (equivalent to the compute-uncompute circuit without shot noise). Kernel bandwidth (scale of
+# the rotation angles) and C are chosen by 5-fold CV on the training sample. For angle
+# embedding with more than 16 features the closed-form expression of the kernel is used
+# (exactly the same function).
+# With --maps angle_gauss,zz_gauss the same grid trains classical SVMs with the Gaussian
+# surrogates of the angle and ZZ kernels (circuits.kernel_closed_form), saved as
+# svm_angle_gauss and svm_zz_gauss.
 #
 # e.g.  python 20_qsvm.py --sizes 800 --maps angle,zz --jobs 16
 
@@ -64,7 +65,7 @@ for n in sizes:
                 continue
             n_q = circuits.n_qubits(fm, d)
             if fm in ("zz", "zz_cz") and n_q > 16:
-                continue   # not simulable with these sample sizes
+                continue   # statevectors above 16 qubits are too large for these samples
 
             # The inputs are scaled to [0, c pi]. Each bandwidth c gives a different kernel, and C
             # is tuned by CV for each one; the pair with the best CV score is kept. Amplitude
