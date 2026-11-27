@@ -238,11 +238,10 @@ if len(main):
                           f"{100 * np.mean(agree):.2f} % of the test flows "
                           f"(min over seeds {100 * np.min(agree):.2f} %)")
 
-    # angle QNNs: <Z_r> = cos(x_r) B (check 8 in 01_checks.py), so p = 1/2 on the plane
-    # z_r = 1/(2c) whatever the parameters. Agreement of the trained models with a threshold on
-    # that plane alone, on the common test set.
-    # (x_r = c pi z_r, so x_r = pi/2 is z_r = 1/(2c). Which side of the plane is predicted as
-    # attack depends on the parameters, hence the max below.)
+    # angle QNNs: <Z_r> = cos(x_r) B (check 8 in 01_checks.py) and x_r = c pi z_r, so p = 1/2
+    # on the plane z_r = 1/(2c) whatever the parameters. Below, the agreement of each trained
+    # model with a threshold on that plane alone, on the common test set; which side is
+    # predicted as attack depends on the parameters, hence the max.
     x_test_syn, _ = common.test_set("syn")
     agree = {}
     for n in sizes:
@@ -281,7 +280,7 @@ if len(main):
         report.append(f"n={n}: two-way ANOVA on QNN F1m\n{tab.round(4).to_string()}")
 
     # computation time at n = 8000 (medians over seeds); for the QSVMs, training includes the
-    # kernels and the CV over bandwidths
+    # training and test kernels and the CV over bandwidths, and prediction only the SVM
     d = a[a.n == 8000].copy()
     if len(d):
         d["train_s"] = d.fit_s + d.get("kernel_s", 0).fillna(0) if "kernel_s" in d else d.fit_s
@@ -366,7 +365,7 @@ if len(sc):
                 report.append(f"scenario {scen}, d={d_}: best classical {best} vs {q}: "
                               f"mean diff F1m={dm:+.4f}, Wilcoxon p={p:.3g}, Holm p={p_holm:.3g}")
 
-    # multi-class: recall of each class, averaged over seeds
+    # multi-class: recall of each class, averaged over seeds and over d = 8 and 16
     m = sc[sc.scenario == "multi"]
     if len(m):
         rec = m.groupby("model").recall_per_class.apply(
@@ -404,7 +403,8 @@ if len(dev):
         dm = dev[dev.model == m]
         cv_c = None
         if m.startswith("qsvm"):
-            # the first run used the bandwidth chosen by CV (seed 0, n = 8000); later runs store it
+            # the first run used the bandwidth chosen by CV (seed 0, n = 8000) and did not store
+            # it; the runs with fixed bandwidths did
             cv_c = main[(main.scenario == "syn") & (main.pca == "8") & (main.model == m)
                         & (main.n == 8000) & (main.seed == 0)].params.iloc[0]["bandwidth"]
             dm = dm.assign(bandwidth=dm.bandwidth.fillna(cv_c))
@@ -477,8 +477,9 @@ if os.path.exists(hw_path):
     write("hardware", "\n".join(lines) + "\n")
 
 # ---- QPU time and cost estimates ------------------------------------------------
-# seconds per shot measured on ibm_fez (490 s of QPU time for 1,772,400 shots in all our runs);
-# 96 USD per minute
+# seconds per shot measured on ibm_fez (490 s of QPU time for the 1,772,400 shots of all our
+# runs, as reported by IBM Quantum; the logs print 0 for job.usage()) and a price of 96 USD
+# per minute
 SECONDS_PER_SHOT, USD_PER_SECOND, SHOTS = 490 / 1772400, 96 / 60, 1000
 if len(main):
     a = main[(main.scenario == "syn") & (main.pca == "8")]
@@ -489,7 +490,8 @@ if len(main):
         rows.append((f"QSVM, training kernel ($n={n}$)", n * (n - 1) // 2))
     rows.append(("QSVM, prediction of one flow", int(sv) if not np.isnan(sv) else 0))
     for n in [800, 8000]:
-        # parameter-shift: 1 + 2 x 16 circuits per flow and step, 80 % of n for training, 50 epochs
+        # parameter-shift: 1 + 2 x 16 circuits per training flow and epoch, 80 % of n for
+        # training, 50 epochs
         rows.append((f"QNN, training ($n={n}$, 50 epochs)", int(0.8 * n) * 33 * 50))
     rows.append(("QNN, prediction of one flow", 1))
 

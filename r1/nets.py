@@ -10,7 +10,7 @@ torch.set_default_dtype(torch.float64)
 
 
 class MLP(nn.Module):
-    # 8 x 16 x 8 hidden units with ELU, as the ANN of the first version
+    # 8 x 16 x 8 hidden units with ELU, like the ANN of the first version
     def __init__(self, d, n_out, hidden=(8, 16, 8)):
         super().__init__()
         layers, prev = [], d
@@ -81,8 +81,9 @@ def _loss(out, y, n_classes, is_prob):
 
 
 def fit(make_model, x, y, n_classes, lr, seed, is_prob=False, max_epochs=200, patience=10):
-    """Adam, early stopping on 20 % of the training data (stratified).
-    Returns the model with the weights of the best validation epoch."""
+    """Adam, early stopping on 20 % of the training data (stratified). Returns the model with
+    the weights of the best validation epoch, its validation loss and the validation loss of
+    every epoch."""
     torch.manual_seed(seed)
     x_tr, x_val, y_tr, y_val = train_test_split(x, y, test_size=0.2, stratify=y, random_state=seed)
     x_tr, x_val = torch.tensor(x_tr), torch.tensor(x_val)

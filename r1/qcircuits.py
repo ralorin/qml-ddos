@@ -1,7 +1,7 @@
 # Qiskit versions of the circuits in circuits.py, used for the noisy simulations
 # and for the runs on IBM hardware. Only depends on qiskit and numpy, so that the
 # IBM runs can be launched from a machine without PennyLane or torch.
-# Check 4 in 01_checks.py compares them with the PennyLane ones.
+# Checks 4 and 7 in 01_checks.py compare them with the PennyLane ones.
 
 import numpy as np
 from qiskit import QuantumCircuit, ClassicalRegister
@@ -22,7 +22,8 @@ def n_params(ansatz, n):
 
 
 def feature_map(name, x):
-    # name is "angle", "zz" or "zz_cz" (anything else than angle and zz gets the CZ version)
+    # name is "angle", "zz" or "zz_cz" (any other name gets the CZ version; there is no
+    # amplitude embedding here)
     n = len(x)
     qc = QuantumCircuit(n)
     if name == "angle":

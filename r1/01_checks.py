@@ -1,12 +1,13 @@
 # Checks reported in the revision:
 #  1. the kernels of the first version have closed classical expressions
 #  2. the ZZ feature map with CZ (first version) produces product states
-#  3. light cone: with readout on qubit 0, the two-local QNN only depends on x0 and x1
+#  3. light cone: with readout on qubit 0 and angle embedding (or ZZ-CZ), the two-local QNN
+#     only depends on x0 and x1
 #  4. PennyLane and Qiskit versions of the circuits give the same numbers
 #  5. the ZZ kernel with one repetition can be estimated classically by sampling bit strings
 #  6. how close the classical surrogates (angle_gauss, zz_gauss) are to the exact kernels
-#  7. PennyLane and Qiskit for the two-local QNN of the first version (also run with the
-#     noise model)
+#  7. PennyLane and Qiskit for the two-local QNN of the first version, which 30_noise.py
+#     also runs with the noise model
 #  8. angle embedding: the QNN output is cos(x_r) times a function of the other inputs
 #     (r = readout qubit)
 #
@@ -52,9 +53,9 @@ for n in [4, 8, 16]:
            f"max |diff| = {np.max(np.abs(k_circ - k_closed)):.2e}")
 
 
-# 2. entanglement of the two versions of the ZZ feature map (entropy of each qubit, in bits),
-#    with angles in [0, pi] (c = 1) and in [0, 0.05 pi]
-#    0 for a qubit that is not entangled with the rest, 1 for a maximally entangled one
+# 2. entanglement of the two versions of the ZZ feature map, with angles in [0, pi] (c = 1)
+#    and in [0, 0.05 pi]: entropy of each qubit in bits, 0 for a qubit that is not entangled
+#    with the rest and 1 for a maximally entangled one
 def single_qubit_entropies(state, n):
     out = []
     psi = state.reshape([2] * n)
@@ -77,7 +78,7 @@ for c in [1.0, 0.05]:
 
 # 3. light cone: derivative of the QNN output with respect to each input feature.
 #    circuit(...)[1] is P(1) of the readout; inputs outside its light cone get a derivative
-#    of zero (around 1e-17, rounding).
+#    of zero (1e-17 to 1e-16, rounding).
 for fm in ["angle", "zz_cz", "zz"]:
     for ansatz in ["two_local", "two_local_last", "tree_tensor"]:
         circuit = circuits.qnn(fm, ansatz, 8)

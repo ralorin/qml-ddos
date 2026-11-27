@@ -142,8 +142,8 @@ else:
     shots = 1024
 
     def measured_bits(template, values):
-        # packed bits, shape (parameter sets, shots, bytes)
-        # (5000 parameter sets per call, to keep the memory of the sampler bounded)
+        # packed bits, shape (parameter sets, shots, bytes); 5000 parameter sets per call keep
+        # the memory of the sampler bounded
         out = []
         for i in range(0, len(values), 5000):
             data = sampler.run([(template, values[i:i + 5000])], shots=shots).result()[0].data
@@ -165,10 +165,12 @@ else:
     xs_tr, xs_test, _, _ = common.preprocess(x_tr_raw, x_test_raw, 8)
     info = {}   # depth and gate counts of the transpiled circuits
 
-    # QSVM: small kernel, same subset sizes for the exact and the noisy version
+    # QSVM: a small kernel (n_kernel training and test flows), the same flows for the exact
+    # and the noisy version
     i_tr = stratified_subset(y_tr, args.n_kernel, rng)
     i_te = stratified_subset(y_test, args.n_kernel, rng)
-    # the QNN test flows are drawn here as well, so that they do not change
+    # the QNN test flows are drawn here too, so they are the same whatever --maps,
+    # --bandwidths or --no_qnn
     i_q = stratified_subset(y_test, args.n_qnn_test, rng)
     kernel_runs = [(fm, bw) for fm in args.maps.split(",") for bw in args.bandwidths.split(",")]
     for fm, bw in kernel_runs:
@@ -248,7 +250,8 @@ else:
                 common.save_result(experiment, config, result)
                 print(config, round(result["f1_macro"], 4), flush=True)
 
-    # keep what earlier runs wrote in this file
+    # keep what earlier runs wrote in this file (two jobs running at the same time can still
+    # overwrite each other's entries)
     path = f"{common.RESULTS_PATH}/{experiment}/transpiled_{args.backend}.json"
     try:
         with open(path) as f:

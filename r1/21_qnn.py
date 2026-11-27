@@ -14,7 +14,8 @@ import common
 import circuits
 import nets
 
-# same options as 10_classical.py, plus the feature maps, variational forms and learning rates
+# the first five options as in 10_classical.py, then the feature maps, variational forms
+# and learning rates
 parser = argparse.ArgumentParser()
 parser.add_argument("--experiment", default="main")
 parser.add_argument("--scenario", default="syn")
@@ -52,11 +53,12 @@ for n in sizes:
                 if ansatz == "tree_tensor" and n_q & (n_q - 1):
                     continue   # not a power of two
                 if n_q > 16:
-                    continue   # training a 32-qubit statevector model is out of reach here
+                    continue   # training above 16 qubits (PCA 32 or none) is out of reach here
                 circuit = circuits.qnn(fm, ansatz, n_q, n_classes)
                 n_theta = circuits.n_params(ansatz, n_q)
-                # scale of the rotation angles, chosen like the kernel bandwidth of the QSVMs
-                # (amplitude embedding normalises its input, so the scale does not matter there)
+                # scale c of the rotation angles, as for the QSVMs but with its own grid; it is
+                # chosen together with the learning rate (amplitude embedding normalises its
+                # input, so the scale does not matter there)
                 bandwidths = [1.0] if fm == "amplitude" else [0.5, 1.0, 1.5]
 
                 # every (c, learning rate) pair is trained from the same initial parameters
