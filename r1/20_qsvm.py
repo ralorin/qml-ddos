@@ -18,7 +18,7 @@ from sklearn.svm import SVC
 import common
 import circuits
 
-# same options as 10_classical.py, with --maps instead of --models
+# same options as 10_classical.py (but --sizes stops at 8000), with --maps instead of --models
 parser = argparse.ArgumentParser()
 parser.add_argument("--experiment", default="main")
 parser.add_argument("--scenario", default="syn")

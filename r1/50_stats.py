@@ -171,7 +171,7 @@ if len(main):
 
     # Statistical tests per training size, on the macro F1 of the 10 seeds (paired by seed):
     # Friedman over all the models, then the best classical model (without the two reference
-    # rules) against each quantum model with Wilcoxon, and Holm's correction.
+    # rules) against each quantum model with Wilcoxon and Holm's correction.
     for n in sizes:
         an = a[a.n == n]
         piv = an.pivot_table(index="seed", columns="model", values="f1_macro").dropna(axis=1)

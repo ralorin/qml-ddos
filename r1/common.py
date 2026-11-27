@@ -18,7 +18,7 @@ RAW_PATH = BASE_PATH + "/data/raw"
 DATA_PATH = BASE_PATH + "/data"
 RESULTS_PATH = BASE_PATH + "/results"
 
-# training flows always come from the first capture, test flows from the second one
+# training flows always come from the training day (01-12), test flows from the testing day (03-11)
 TRAIN_DAY = "01-12"
 TEST_DAY = "03-11"
 
@@ -100,7 +100,7 @@ def targets(labels, scenario):
 
 
 def test_set(scenario):
-    """Fixed test set from the second day, the same for every model and seed."""
+    """Fixed test set from the testing day, the same for every model and seed."""
     df = load_day(TEST_DAY)
     n = N_TEST if scenario != "multi" else 2000 * len(CLASSES)   # multi: 2,000 flows per class
     rows = draw(df, n, scenario, np.random.default_rng(TEST_SEED))
@@ -109,7 +109,7 @@ def test_set(scenario):
 
 
 def train_set(n, scenario, seed):
-    """n flows of the first day. Every model gets the same sample for a given (n, seed)."""
+    """n flows of the training day. Every model gets the same sample for a given (n, seed)."""
     df = load_day(TRAIN_DAY)
     rows = draw(df, n, scenario, np.random.default_rng(seed))
     x = rows.drop(columns="label").to_numpy(dtype=np.float64)

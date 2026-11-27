@@ -1,7 +1,7 @@
 #!/bin/bash
 # Submits the experiments of the revision (run from the code folder, after 00_extract.py).
-# Small jobs are grouped; the slow ones (QNNs with 80,000 flows, 16-qubit circuits) are
-# split by seed.
+# Small jobs are grouped; the slow ones (QNNs with 8,000 or 80,000 flows and the 16-qubit
+# QNNs) are split by seed.
 # The noise runs (near the end) read the results of the main experiment, so we submitted them
 # by hand once those jobs had finished; running this file as it is would start them too early.
 # 50_stats.py, commented out at the end, needs everything, including the IBM runs of
@@ -20,7 +20,7 @@ done
 for n in 80,800 8000; do
   sbatch --nice=100 -p medium -J qsvm_$n -c 16 --mem=128G -t 24:00:00 slurm/run.sh 20_qsvm.py --sizes $n --jobs 16
 done
-# QNNs, for each feature map: one job for 80 and 800 flows, two for 8000, one per seed for 80,000
+# QNNs, for each feature map: one job for 80 and 800 flows, two for 8,000, one per seed for 80,000
 for fm in angle amplitude zz; do
   sbatch --nice=100 -p medium -J qnn_small_$fm -c 4 --mem=16G -t 24:00:00 slurm/run.sh 21_qnn.py --sizes 80,800 --maps $fm
   for s in 0-4 5-9; do

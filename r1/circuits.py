@@ -1,5 +1,5 @@
 # PennyLane circuits: feature maps, the two variational forms of the first version, the QNN
-# as a function that torch can differentiate, and the fidelity kernels, either from simulated
+# as a function that torch can differentiate and the fidelity kernels, either from simulated
 # statevectors or from their classical expressions. qcircuits.py has the Qiskit versions.
 
 import numpy as np
