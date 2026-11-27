@@ -1,5 +1,5 @@
 # PyTorch side: the classical networks of 10_classical.py, the wrapper that turns a PennyLane
-# circuit into a model, and the training loop that all of them share.
+# circuit into a model and the training loop that all of them share.
 
 import numpy as np
 import torch

@@ -11,14 +11,14 @@ The notebooks in `dev/` are the ones used for the first submission and are kept 
 ## Design changes
 
 - Benign flows are pooled from all the files of each capture. Before, only the 374 benign flows of `01-12/Syn.csv` were used, resampled with replacement.
-- All models use the same training samples (80 to 80,000 flows, up to 8,000 for the QSVMs, 10 seeds) and the same fixed test set from the second capture. Validation data come from the training sample (cross-validation or early stopping), not from the second capture.
+- All models use the same training samples (80 to 80,000 flows, up to 8,000 for the QSVMs, 10 seeds) and the same fixed test set from the testing day (`03-11`). Validation data come from the training sample (cross-validation or early stopping), not from the testing day.
 - New classical baselines: majority classifier, decision stump, logistic regression, random forest, XGBoost, small ANN, 1D-CNN and LSTM.
-- The two-local QNN reads qubit 0, and with one repetition only qubits 0 and 1 of the variational form can affect that qubit, so with angle embedding or the ZZ-CZ map its output depends only on x_0 and x_1 (check 3 in `01_checks.py`). A variant reading the last qubit was added.
+- The two-local QNN reads qubit 0, and with one repetition only qubits 0 and 1 of the variational form can affect that qubit, so with angle embedding or the ZZ-CZ map its output depends only on the first two components (x_0 and x_1 in the code) (check 3 in `01_checks.py`). A variant reading the last qubit was added.
 - Kernels are computed from exact statevectors (one statevector per flow instead of one circuit per kernel entry) and the kernel bandwidth is tuned.
 - Macro F1 and MCC are the main metrics; attack is now the positive class.
-- New scenarios: the five attacks present in both captures vs benign, and multi-class. UDP-Lag is left out because the testing day has only 455 unique UDP-Lag flows.
+- New scenarios: five attacks present in both captures (SYN, UDP, LDAP, MSSQL and NetBIOS) against benign traffic, and multi-class. UDP-Lag, also present in both, is left out because the testing day has only 455 unique UDP-Lag flows.
 - PCA ablation, shot noise, the noise model of an IBM Heron device and small runs on IBM hardware (three QNNs, and the angle and ZZ kernels with two bandwidths on the same flows).
-- Classical SVMs with surrogates of the angle and ZZ kernels (`angle_gauss`, `zz_gauss` in `circuits.kernel_closed_form`), tuned with the same grid as the QSVMs. With 80 flows the angle QSVM was ahead of the RBF SVM only because the gamma grid of the RBF SVM did not reach the wide kernels of the angle map.
+- Classical SVMs with surrogates of the angle and ZZ kernels (`angle_gauss`, `zz_gauss` in `circuits.kernel_closed_form`), tuned with the same grid as the QSVMs. With 80 flows the angle QSVM was ahead of the RBF SVM mainly because the gamma grid of the RBF SVM did not reach the wide kernels of the angle map.
 - The ZZ kernel with one repetition can be estimated classically by sampling bit strings (check 5 in `01_checks.py`). The hardness conjectured by Havlicek et al. is for two repetitions.
 
 ## Note on the angle QNNs

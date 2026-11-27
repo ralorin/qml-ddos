@@ -53,7 +53,7 @@ for n in sizes:
                 if ansatz == "tree_tensor" and n_q & (n_q - 1):
                     continue   # not a power of two
                 if n_q > 16:
-                    continue   # training above 16 qubits (PCA 32 or none) is out of reach here
+                    continue   # angle and ZZ with PCA 32 or none, too slow to train
                 circuit = circuits.qnn(fm, ansatz, n_q, n_classes)
                 n_theta = circuits.n_params(ansatz, n_q)
                 # scale c of the rotation angles, as for the QSVMs but with its own grid; it is

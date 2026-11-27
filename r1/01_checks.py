@@ -146,8 +146,9 @@ for c in [0.05, 1.0]:
            f"with {M} shots = {np.mean(np.abs(k_shots - exact)):.4f}")
 
 
-# 6. classical surrogates against the exact kernels, on 300 flows of a training sample
-#    (scenario A, d = 8). Only off-diagonal entries are compared: the diagonal is 1 in both.
+# 6. classical surrogates against the exact kernels, on the first 300 flows (80 benign,
+#    220 SYN) of the training sample with n = 800 and seed 0 (scenario A, d = 8). Only
+#    off-diagonal entries are compared: the diagonal is 1 in both.
 x_raw, _ = common.train_set(800, "syn", 0)
 z, _, _, _ = common.preprocess(x_raw, x_raw[:10], 8)   # only the training part is needed
 z = z[:300]
