@@ -87,7 +87,7 @@ if args.part == "shots":
         xs_tr, xs_test, p_tr, p_test = common.preprocess(x_tr_raw, x_test_raw, 8)
 
         # QSVMs: exact kernels with the bandwidth of the main run, then S-shot estimates of
-        # every entry (training and test), and a new SVM trained on the noisy kernel
+        # every entry (training and test) and a new SVM trained on the noisy kernel
         for fm in ["angle", "zz"]:
             c = main_run("qsvm_" + fm, args.n, seed)["params"]["bandwidth"]
             s_tr = circuits.states(fm, c * np.pi * xs_tr, 8)

@@ -8,13 +8,14 @@
 #  6. how close the classical surrogates (angle_gauss, zz_gauss) are to the exact kernels
 #  7. PennyLane and Qiskit for the two-local QNN of the first version, which 30_noise.py
 #     also runs with the noise model
-#  8. angle embedding: the QNN output is cos(x_r) times a function of the other inputs
+#  8. angle embedding: <Z_r> is cos(x_r) times a function of the other inputs
 #     (r = readout qubit)
 #
 # Everything is printed and also written to results/checks.txt, where the numbers quoted in
 # the article come from. Random inputs use a fixed seed, so the file is the same on every run.
 
 import itertools
+import os
 
 import numpy as np
 import torch
@@ -195,5 +196,6 @@ for ansatz in ["two_local", "two_local_last", "tree_tensor"]:
            f"max |<Z_r>| at x_r = pi/2 = {np.max(np.abs(z[np.pi / 2])):.1e}; "
            f"max change of <Z_r>/cos(x_r) between x_r = 0.3 and 2.1 = {ratio_diff:.1e}")
 
+os.makedirs(common.RESULTS_PATH, exist_ok=True)   # this job can run before any other
 with open(common.RESULTS_PATH + "/checks.txt", "w") as f:
     f.write("\n".join(lines) + "\n")

@@ -23,7 +23,7 @@ The predictions on the test set are saved in `results/<experiment>/pred/`. That 
 
 ## Running on the cluster
 
-On our cluster the contents of `r1/` were in `~/qml-ddos-r1/code`, and the logs went to `~/qml-ddos-r1/logs`. The extraction runs first; `slurm/submit_all.sh` has every later job of the article except the IBM runs. For example:
+On our cluster the contents of `r1/` were in `~/qml-ddos-r1/code`, and the logs went to `~/qml-ddos-r1/logs`, which has to exist before the first job is submitted. The extraction runs first; `slurm/submit_all.sh` has every later job of the article except the IBM runs. For example:
 
 ```
 cd ~/qml-ddos-r1/code
@@ -31,6 +31,6 @@ sbatch -J extract -c 8 --mem=200G -t 04:00:00 slurm/run.sh 00_extract.py
 sbatch -J classical -c 16 --mem=64G -t 24:00:00 slurm/run.sh 10_classical.py --sizes 800 --jobs 16
 ```
 
-The environment of the cluster is in `requirements-freeze.txt` (Python 3.11). The IBM runs were launched from a local environment with Qiskit 2.1.2 and qiskit-ibm-runtime 0.41.1, without PennyLane or torch. The base folder is `~/qml-ddos-r1` unless `QMLDDOS_BASE` is set; the raw CSV files go in `data/raw/01-12` and `data/raw/03-11`.
+The environment of the cluster is in `requirements-freeze.txt` (Python 3.11); `slurm/run.sh` activates it as the conda environment `qmlddos`. The IBM runs were launched from a local environment with Qiskit 2.1.2 and qiskit-ibm-runtime 0.41.1, without PennyLane or torch. The base folder is `~/qml-ddos-r1` unless `QMLDDOS_BASE` is set; the raw CSV files go in `data/raw/01-12` and `data/raw/03-11`.
 
 The CICDDoS2019 files can be obtained from https://www.unb.ca/cic/datasets/ddos-2019.html.

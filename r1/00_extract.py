@@ -41,7 +41,7 @@ for day in days:
             for l, k in raw_labels.value_counts().items():
                 counts[(name, LABELS.get(l, l))]["raw"] += int(k)
 
-            # attacks we do not use map to NaN and are dropped here
+            # labels that are not in LABELS map to NaN and are dropped here
             label = raw_labels.map(LABELS)
             wanted = label.notna().to_numpy()
             chunk, label = chunk[wanted], label[wanted]

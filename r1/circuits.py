@@ -61,7 +61,7 @@ def n_qubits(feature_map, n_features, ansatz=None):
 # theta holds n_params(ansatz, n) angles: 2n for two-local, 2n - 1 for the tree tensor.
 
 def two_local(theta, wires):
-    # R_Y on every qubit, a chain of CNOTs (0-1, 1-2, ...), and R_Y again (one repetition)
+    # R_Y on every qubit, a chain of CNOTs (0-1, 1-2, ...) and R_Y again (one repetition)
     n = len(wires)
     for i in range(n):
         qml.RY(theta[i], wires=wires[i])
