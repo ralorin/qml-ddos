@@ -6,8 +6,8 @@
 # QNN: models trained without noise (syn, n = 8000, 8 PCA components, seed 0), evaluated on
 #      250 test flows (125 attack, 125 benign) with 1000 shots.
 # QSVM: 24 training and 24 test flows (12 + 12); the 276 training pairs i < j and the 576
-#       (test, training) pairs, 300 shots each. First run: bandwidth chosen by CV for
-#       seed 0 (c = 0.05 for both kernels). Second run, on the same flows: c = 1, the value
+#       (test, training) pairs, 300 shots each. First session: bandwidth chosen by CV for
+#       seed 0 (c = 0.05 for both kernels). Second session, on the same flows: c = 1, the value
 #       chosen most often for the angle kernel with 8000 flows.
 #
 # The three steps read and write their files in --folder, which is copied between the
