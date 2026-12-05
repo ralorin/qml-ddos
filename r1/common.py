@@ -1,5 +1,4 @@
-# Shared by all the R1 scripts: where data and results live, how the training and test
-# samples are drawn from the two captures, the preprocessing and the metrics.
+# Data, samples, preprocessing and metrics shared by the R1 scripts.
 
 import glob
 import os
@@ -100,7 +99,6 @@ def targets(labels, scenario):
 
 
 def test_set(scenario):
-    """Fixed test set from the testing day, the same for every model and seed."""
     df = load_day(TEST_DAY)
     n = N_TEST if scenario != "multi" else 2000 * len(CLASSES)   # multi: 2,000 flows per class
     rows = draw(df, n, scenario, np.random.default_rng(TEST_SEED))
@@ -118,8 +116,8 @@ def train_set(n, scenario, seed):
 
 def preprocess(x_tr, x_test, n_components):
     """Min-max scaling fitted on training data, PCA (with n_components=None there is no PCA
-    and the 79 features are only centred) and a second min-max so that every classical model
-    receives values in [0, 1].
+    and the 79 features are only centred) and a second min-max to [0, 1], used by every model
+    except amplitude embedding.
     Also returns the centred PCA output, which is what amplitude embedding uses."""
     from sklearn.preprocessing import MinMaxScaler
     from sklearn.decomposition import PCA
@@ -134,7 +132,6 @@ def preprocess(x_tr, x_test, n_components):
         p_tr = pca.fit_transform(x_tr)
         p_test = pca.transform(x_test)
     else:
-        # no PCA: only centre the features, as PCA would do
         p_tr = x_tr - x_tr.mean(axis=0)
         p_test = x_test - x_tr.mean(axis=0)
 
@@ -201,7 +198,6 @@ def save_result(experiment, config, result, scores=None, y_pred=None):
 
 
 def load_results(experiment):
-    # all the runs of an experiment, from the jsonl files of every job
     rows = []
     for path in sorted(glob.glob(f"{RESULTS_PATH}/{experiment}/results_*.jsonl")):
         with open(path) as f:
@@ -210,8 +206,6 @@ def load_results(experiment):
 
 
 def done_runs(experiment):
-    # 10_classical.py, 20_qsvm.py and 21_qnn.py skip these, so a job can be resubmitted
-    # after a timeout
     return {r["run_id"] for r in load_results(experiment)}
 
 

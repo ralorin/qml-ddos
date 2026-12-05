@@ -46,7 +46,7 @@ SURROGATES = {"svm_angle_gauss": "qsvm_angle", "svm_zz_gauss": "qsvm_zz"}
 
 
 def frame(experiment):
-    # all the runs of an experiment; if a run was repeated, the last copy counts
+    # if a run was repeated, keep the last copy
     df = pd.DataFrame(common.load_results(experiment))
     if len(df):
         df = df.drop_duplicates("run_id", keep="last")
@@ -54,7 +54,6 @@ def frame(experiment):
 
 
 def order(models):
-    # models in the order of NAMES, unknown ones at the end
     keys = list(NAMES)
     return sorted(models, key=lambda m: keys.index(m) if m in keys else len(keys))
 
@@ -311,7 +310,7 @@ if len(main) and len(pca):
                              & main.n.isin(pca.n.unique())]])
     p["d"] = p.pca.replace({"none": "79"}).astype(int)
     for n in sorted(pca.n.unique()):
-        # only the models of the ablation at this size (the main experiment adds their d = 8 column)
+        # only the models run in the ablation at this size
         pn = p[(p.n == n) & p.model.isin(pca[pca.n == n].model.unique())]
         dims = sorted(pn.d.unique())
         write(f"pca_f1_{n}", table(pn, order(pn.model.unique()), dims, "f1_macro", "d",
@@ -449,9 +448,9 @@ if os.path.exists(hw_path):
              "Model & 2-qubit gates & Execution & Corr. & Bal. acc. & MCC & AUC \\\\", "\\hline"]
     qnns = [m for m in hw.model.unique() if m.startswith("qnn")]
     qsvms = sorted(m for m in hw.model.unique() if m.startswith("qsvm"))
+    # corr: measured vs exact (test kernel entries, or P(1) for the QNNs)
     for m in qnns + qsvms:
         if m.startswith("qsvm"):
-            # correlation between the measured and the exact entries of the test kernel
             name = m[5:]
             k = np.load(f"{common.RESULTS_PATH}/hardware/kernels_ibm_fez_{name}.npz")["k_test"]
             ex = inp[f"kexact_test_{name}"]
@@ -461,7 +460,6 @@ if os.path.exists(hw_path):
                           f"ibm_fez mean {k.mean():.4f} sd {k.std():.4f}; correlation {corr:.3f}")
             key = "kernel_" + name
         else:
-            # correlation between the measured and the exact output probabilities
             bits = np.load(f"{common.RESULTS_PATH}/hardware/bits_ibm_fez_{m}.npy")
             p_hw = (bits[..., 0] & 1).mean(axis=-1)
             corr = np.corrcoef(inp["exact_" + m[4:]], p_hw)[0, 1]

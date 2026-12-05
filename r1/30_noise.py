@@ -46,7 +46,6 @@ MAIN = common.load_results("main")
 
 
 def main_run(model, n, seed):
-    # the run of the main experiment (syn, d = 8) for this model, size and seed
     for r in MAIN:
         if (r["scenario"] == "syn" and r["model"] == model and r["n"] == n and r["pca"] == "8"
                 and r["seed"] == seed):
@@ -63,8 +62,7 @@ def fit_svc(k_tr, y_tr, seed):
 
 
 def noisy_train_kernel(k, shots, rng):
-    # each pair is one circuit; the diagonal is also estimated (its exact value is 1).
-    # Only the upper triangle is sampled and then mirrored, so the kernel stays symmetric.
+    # upper triangle with the diagonal (exactly 1, also estimated), then mirrored
     est = rng.binomial(shots, np.clip(np.triu(k), 0, 1)) / shots
     return np.triu(est) + np.triu(est, 1).T
 
@@ -86,8 +84,7 @@ if args.part == "shots":
         x_tr_raw, y_tr = common.train_set(args.n, "syn", seed)
         xs_tr, xs_test, p_tr, p_test = common.preprocess(x_tr_raw, x_test_raw, 8)
 
-        # QSVMs: exact kernels with the bandwidth of the main run, then S-shot estimates of
-        # every entry (training and test) and a new SVM trained on the noisy kernel
+        # QSVMs: SVM retrained on the S-shot kernels
         for fm in ["angle", "zz"]:
             c = main_run("qsvm_" + fm, args.n, seed)["params"]["bandwidth"]
             s_tr = circuits.states(fm, c * np.pi * xs_tr, 8)
@@ -104,8 +101,7 @@ if args.part == "shots":
                 common.save_result(experiment, config, result)
                 print(config, round(result["f1_macro"], 4), flush=True)
 
-        # QNNs: the trained models of the main run, no retraining. The exact P(1) of each test
-        # flow is replaced by the fraction of ones in S shots, and the threshold stays at 1/2.
+        # QNNs: trained models of the main run, threshold still 1/2
         for fm in ["angle", "zz", "amplitude"]:
             for ansatz in ["two_local", "two_local_last", "tree_tensor"]:
                 model_name = f"qnn_{fm}_{ansatz}"

@@ -18,7 +18,6 @@ from sklearn.svm import SVC
 import common
 import circuits
 
-# same options as 10_classical.py (but --sizes stops at 8000), with --maps instead of --models
 parser = argparse.ArgumentParser()
 parser.add_argument("--experiment", default="main")
 parser.add_argument("--scenario", default="syn")
@@ -67,9 +66,7 @@ for n in sizes:
             if fm in ("zz", "zz_cz") and n_q > 16:
                 continue   # statevectors above 16 qubits are too large for these samples
 
-            # The inputs are scaled to [0, c pi]. Each bandwidth c gives a different kernel, and C
-            # is tuned by CV for each one; the pair with the best CV score is kept. Amplitude
-            # embedding normalises its input, so c plays no role there.
+            # amplitude embedding normalises its input, so c is not tuned there
             bandwidths = [1.0] if fm == "amplitude" else [0.05, 0.1, 0.25, 0.5, 1.0]
             cv = StratifiedKFold(5, shuffle=True, random_state=seed)
 

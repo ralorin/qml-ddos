@@ -1,5 +1,4 @@
-# PyTorch side: the classical networks of 10_classical.py, the wrapper that turns a PennyLane
-# circuit into a model and the training loop that all of them share.
+# PyTorch models and the training loop (classical nets and QNNs).
 
 import numpy as np
 import torch
@@ -55,7 +54,6 @@ class QNN(nn.Module):
     renormalised."""
     def __init__(self, circuit, n_theta, n_classes, seed):
         super().__init__()
-        # initial angles uniform in [0, 2 pi), fixed by the seed
         g = torch.Generator().manual_seed(seed)
         self.theta = nn.Parameter(2 * np.pi * torch.rand(n_theta, generator=g))
         self.circuit = circuit

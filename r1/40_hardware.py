@@ -47,15 +47,13 @@ if args.step == "prepare":
     xs_tr, xs_test, _, _ = common.preprocess(x_tr_raw, x_test_raw, 8)
 
     def balanced(y, k):
-        # indices of k flows of each class, sorted
         return np.sort(np.concatenate([rng.choice(np.flatnonzero(y == c), k, replace=False)
                                        for c in [0, 1]]))
 
-    # the runs of the main experiment for this seed and n = 8000, by model name
     runs = {r["model"]: r for r in common.load_results("main")
             if r["scenario"] == "syn" and r["n"] == 8000 and r["pca"] == "8" and r["seed"] == seed}
 
-    # QNNs: scaled inputs, trained parameters and the exact P(1) of each test flow
+    # QNNs
     out = {}
     i_q = balanced(y_test, 125)
     out["qnn_y"] = y_test[i_q]
@@ -177,7 +175,7 @@ else:
     for fm, ansatz in QNN_MODELS:
         name = f"qnn_{fm}_{ansatz}"
         arr = np.load(f"{args.folder}/bits_{args.backend}_{name}.npy")
-        # one byte per shot, and the readout is its lowest bit (as in 30_noise.py)
+        # as in one_probability (30_noise.py)
         p_hw = (arr[..., 0] & 1).mean(axis=-1)
         y = data["qnn_y"]
         for label, p in {"exact": data[f"exact_{fm}_{ansatz}"], "hardware": p_hw}.items():
