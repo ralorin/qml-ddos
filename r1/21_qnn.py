@@ -14,8 +14,6 @@ import common
 import circuits
 import nets
 
-# the first five options as in 10_classical.py, then the feature maps, variational forms
-# and learning rates
 parser = argparse.ArgumentParser()
 parser.add_argument("--experiment", default="main")
 parser.add_argument("--scenario", default="syn")
@@ -56,13 +54,10 @@ for n in sizes:
                     continue   # angle and ZZ with PCA 32 or none, too slow to train
                 circuit = circuits.qnn(fm, ansatz, n_q, n_classes)
                 n_theta = circuits.n_params(ansatz, n_q)
-                # scale c of the rotation angles, as for the QSVMs but with its own grid; it is
-                # chosen together with the learning rate (amplitude embedding normalises its
-                # input, so the scale does not matter there)
+                # c and the learning rate are chosen together on the validation loss, every pair
+                # from the same seeded start (c is not used by amplitude embedding)
                 bandwidths = [1.0] if fm == "amplitude" else [0.5, 1.0, 1.5]
 
-                # every (c, learning rate) pair is trained from the same initial parameters
-                # (they depend only on the seed); the lowest validation loss wins
                 best = None   # (model, validation loss, lr, epochs run, c)
                 with common.Timer() as t_fit:
                     for c in bandwidths:
@@ -79,8 +74,7 @@ for n in sizes:
                 with common.Timer() as t_pred:
                     y_pred, scores = nets.predict(model, in_test, n_classes, is_prob=True)
 
-                # theta (the trained parameters) is stored too: 30_noise.py and 40_hardware.py
-                # run the same models with shot noise, the noise model and on ibm_fez
+                # theta is saved for 30_noise.py and 40_hardware.py
                 result = common.metrics(y_test, y_pred, scores, args.scenario)
                 result.update({"params": {"lr": lr, "epochs": epochs, "bandwidth": c},
                                "qubits": n_q, "d": d, "n_theta": n_theta,

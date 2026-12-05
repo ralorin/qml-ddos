@@ -1,6 +1,4 @@
-# PennyLane circuits: feature maps, the two variational forms of the first version, the QNN
-# as a function that torch can differentiate and the fidelity kernels, either from simulated
-# statevectors or from their classical expressions. qcircuits.py has the Qiskit versions.
+# PennyLane circuits, QNNs and fidelity kernels (Qiskit versions in qcircuits.py).
 
 import numpy as np
 import pennylane as qml
@@ -13,7 +11,6 @@ from qcircuits import readout_wires, n_params
 # embedding, which takes the centred PCA vector as in the first version.
 
 def angle_embedding(x, wires):
-    # R_X(x_i) on qubit i
     qml.AngleEmbedding(x, wires=wires, rotation="X")
 
 
@@ -39,7 +36,6 @@ def zz_feature_map_cz(x, wires):
 
 
 def amplitude_embedding(x, wires):
-    # the state is x / |x|, padded with zeros up to 2^n amplitudes
     qml.AmplitudeEmbedding(x, wires=wires, pad_with=0.0, normalize=True)
 
 
@@ -57,7 +53,7 @@ def n_qubits(feature_map, n_features, ansatz=None):
     return n_features
 
 
-# Variational forms (same as the first version) ---------------------------
+# Variational forms -----------------------------------------------------
 # theta holds n_params(ansatz, n) angles: 2n for two-local, 2n - 1 for the tree tensor.
 
 def two_local(theta, wires):
@@ -145,14 +141,13 @@ def states(feature_map, x, n):
 
 
 def kernel_from_states(sa, sb):
-    # k(a, b) = |<phi(a)|phi(b)>|^2, i.e. the probability of |0...0> in the
-    # compute-uncompute circuit of the first version, without shot noise
+    # k(a, b) = |<phi(a)|phi(b)>|^2
     return np.abs(sa.conj() @ sb.T) ** 2
 
 
 def kernel_closed_form(feature_map, a, b, chunk=256):
-    """Classical expressions of the angle, amplitude and ZZ-CZ kernels; they give the same
-    numbers as the circuits (the ZZ map with CNOT has none). angle_gauss and zz_gauss are
+    """Closed forms of the angle, amplitude and ZZ-CZ kernels, which give the same numbers as
+    the circuits (the ZZ map with CNOT has no closed form). angle_gauss and zz_gauss are
     not exact: they are the classical surrogates of the angle and ZZ kernels."""
     if feature_map in ("angle_gauss", "zz_gauss"):
         # angle: prod cos^2(d_i / 2) ~ exp(-|d|^2 / 4).

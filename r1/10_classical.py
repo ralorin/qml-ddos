@@ -35,7 +35,6 @@ seeds = range(int(a), int(b) + 1)
 pca = None if args.pca == "none" else int(args.pca)
 n_classes = len(common.CLASSES) if args.scenario == "multi" else 2
 
-# sklearn models tuned by grid search (macro F1 in 5-fold CV)
 GRIDS = {
     "lr": (LogisticRegression(max_iter=5000), {"C": [0.01, 0.1, 1, 10, 100]}),
     "svm": (SVC(kernel="rbf"), {"C": [0.1, 1, 10, 100], "gamma": ["scale", 0.1, 1, 10]}),
@@ -44,7 +43,6 @@ GRIDS = {
     "xgb": (XGBClassifier(n_estimators=300, tree_method="hist", n_jobs=1),
             {"max_depth": [3, 6], "learning_rate": [0.05, 0.1, 0.3]}),
 }
-# torch models, built from (input size d, number of outputs k); see nets.py
 TORCH_MODELS = {
     "mlp": lambda d, k: nets.MLP(d, k),
     "mlp_small": lambda d, k: nets.MLP(d, k, hidden=(2,)),   # about as many weights as the QNNs
@@ -57,7 +55,6 @@ done = common.done_runs(args.experiment)
 
 for n in sizes:
     for seed in seeds:
-        # one training sample per (n, seed), shared by all the models below
         x_tr_raw, y_tr = common.train_set(n, args.scenario, seed)
         xs_tr, xs_test, _, _ = common.preprocess(x_tr_raw, x_test_raw, pca)
         d = xs_tr.shape[1]
