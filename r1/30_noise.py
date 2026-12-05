@@ -8,8 +8,8 @@
 #          (e.g. --bandwidths 0.25,1 --no_qnn) evaluate the kernels on the same flows with
 #          other bandwidths.
 #
-# Both parts read the results of the main experiment (bandwidths and trained QNN parameters),
-# so they can only run after 20_qsvm.py and 21_qnn.py.
+# Both parts read the bandwidths and the trained QNN parameters of the main experiment and
+# can only run after 20_qsvm.py and 21_qnn.py.
 
 import argparse
 import json

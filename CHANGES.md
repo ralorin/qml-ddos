@@ -1,6 +1,6 @@
 # Changes in the revised version (R1)
 
-The notebooks in `dev/` are the ones used for the first submission and are kept unchanged. The revision uses the scripts in `r1/`. Main differences:
+The notebooks in `dev/` are those of the first version and are kept unchanged. The revision uses the scripts in `r1/`. Main differences:
 
 ## Errors found in the first version
 
@@ -13,7 +13,7 @@ The notebooks in `dev/` are the ones used for the first submission and are kept 
 - Benign flows are pooled from all the files of each capture. Before, only the 374 benign flows of `01-12/Syn.csv` were used, resampled with replacement.
 - All models use the same training samples (80 to 80,000 flows, up to 8,000 for the QSVMs, 10 seeds) and the same fixed test set from the testing day (`03-11`). Validation data come from the training sample (cross-validation or early stopping), not from the testing day.
 - New classical baselines: majority classifier, decision stump, logistic regression, random forest, XGBoost, small ANN, 1D-CNN and LSTM.
-- The two-local QNN reads qubit 0, and with one repetition only qubits 0 and 1 of the variational form can affect that qubit, so with angle embedding or the ZZ-CZ map its output depends only on the first two components (x_0 and x_1 in the code; check 3 in `01_checks.py`). A variant reading the last qubit was added.
+- The two-local QNN reads qubit 0. With one repetition only qubits 0 and 1 of the variational form can affect that qubit, and with angle embedding or the ZZ-CZ map its output depends only on the first two components (x_0 and x_1 in the code; check 3 in `01_checks.py`). A variant reading the last qubit was added.
 - Kernels are computed from exact statevectors (one statevector per flow instead of one circuit per kernel entry) and the kernel bandwidth is tuned.
 - Macro F1 and MCC are the main metrics; attack is now the positive class.
 - New scenarios: five attacks present in both captures (SYN, UDP, LDAP, MSSQL and NetBIOS) against benign traffic, and multi-class. UDP-Lag, also present in both, is left out because the testing day has only 455 unique UDP-Lag flows.

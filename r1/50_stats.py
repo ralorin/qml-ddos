@@ -2,8 +2,8 @@
 # Writes LaTeX tables to results/paper/tables and PDF figures to results/paper/figs.
 # Tests and numbers that are not in a table go to results/paper/report.txt.
 #
-# Most sections below only run if their experiment has results, so the script can be run
-# at any point; the article uses the output after all the jobs and the IBM runs.
+# Most sections below only run if their experiment has results. The data table always needs
+# the files of 00_extract.py; the article uses the output after all the jobs and the IBM runs.
 
 import json
 import os
@@ -39,9 +39,8 @@ for m in MAPS:
     for a in ANS:
         NAMES[f"qnn_{m}_{a}"] = f"QNN, {MAPS[m]}, {ANS[a]}"
 CLASSICAL = ["majority", "stump", "lr", "svm", "rf", "xgb", "mlp", "mlp_small", "cnn", "lstm"]
-# classical SVMs with the Gaussian surrogates of the angle and ZZ kernels. They were added
-# after the main comparison, so they are compared only with their own QSVM and are left out
-# of the other tests.
+# classical SVMs with the Gaussian surrogates of the angle and ZZ kernels. Added after the
+# main comparison, they are compared only with their own QSVM and left out of the other tests.
 SURROGATES = {"svm_angle_gauss": "qsvm_angle", "svm_zz_gauss": "qsvm_zz"}
 
 
@@ -65,7 +64,7 @@ def ci95(x):
 
 
 def fmt(x, digits=3):
-    # "mean +- s.d." over seeds, for LaTeX; the value itself if there is only one, and "--" if none
+    # "mean +- s.d." over seeds for LaTeX, the value itself if there is only one and "--" if none
     x = np.asarray(x, dtype=float)
     if len(x) == 0 or np.all(np.isnan(x)):
         return "--"
@@ -152,7 +151,7 @@ if len(main):
                         "qsvm_angle", "qsvm_zz", "qsvm_amplitude", "qsvm_zz_cz",
                         "qnn_angle_tree_tensor", "qnn_zz_tree_tensor", "qnn_angle_two_local",
                         "qnn_amplitude_two_local"] if m in models]
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0))
+    fig, axes = plt.subplots(2, 1, figsize=(5.4, 6.8))
     for ax, metric, label in zip(axes, ["f1_macro", "mcc"], ["F1$_{\\mathrm{macro}}$", "MCC"]):
         for m in show:
             g = a[a.model == m].groupby("n")[metric]
@@ -161,10 +160,10 @@ if len(main):
             ax.errorbar(g.mean().index, g.mean(), yerr=g.apply(ci95), fmt=style, ms=3, lw=1, capsize=2,
                         label=NAMES[m])
         ax.set_xscale("log")
-        ax.set_xlabel("training flows $n$")
         ax.set_ylabel(label)
-    axes[1].legend(fontsize=6, loc="lower right", ncol=1)
-    fig.tight_layout()
+    axes[1].set_xlabel("training flows $n$")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=3, fontsize=7)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
     fig.savefig(f"{OUT}/figs/learning_curves.pdf")
     plt.close(fig)
 
@@ -310,15 +309,14 @@ if len(main) and len(pca):
                              & main.n.isin(pca.n.unique())]])
     p["d"] = p.pca.replace({"none": "79"}).astype(int)
     for n in sorted(pca.n.unique()):
-        # only the models run in the ablation at this size
         pn = p[(p.n == n) & p.model.isin(pca[pca.n == n].model.unique())]
         dims = sorted(pn.d.unique())
         write(f"pca_f1_{n}", table(pn, order(pn.model.unique()), dims, "f1_macro", "d",
                                    [("no PCA" if x == 79 else f"$d={x}$") for x in dims]))
 
-        fig, ax = plt.subplots(figsize=(3.6, 2.8))
+        fig, ax = plt.subplots(figsize=(5.4, 4.2))
         for m in order(pn.model.unique()):
-            if m in ("majority",):
+            if m == "majority":
                 continue
             g = pn[pn.model == m].groupby("d").f1_macro
             if g.ngroups < 2:
@@ -329,8 +327,8 @@ if len(main) and len(pca):
         ax.set_xscale("log", base=2)
         ax.set_xlabel("PCA components $d$ (79: no PCA)")
         ax.set_ylabel("F1$_{\\mathrm{macro}}$")
-        ax.legend(fontsize=5, ncol=2)
-        fig.tight_layout()
+        fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=3, fontsize=6.5)
+        fig.tight_layout(rect=(0, 0.15, 1, 1))
         fig.savefig(f"{OUT}/figs/pca_{n}.pdf")
         plt.close(fig)
 

@@ -1,6 +1,6 @@
 # Qiskit versions of the circuits in circuits.py, used for the noisy simulations
-# and for the runs on IBM hardware. Only depends on qiskit and numpy, so that the
-# IBM runs can be launched from a machine without PennyLane or torch.
+# and for the runs on IBM hardware. It needs only qiskit and numpy (the IBM runs
+# were launched from a machine without PennyLane or torch).
 # Checks 4 and 7 in 01_checks.py compare them with the PennyLane ones.
 
 import numpy as np

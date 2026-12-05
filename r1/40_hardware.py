@@ -1,14 +1,14 @@
 # Small validation on IBM hardware (Open plan, 10 min of QPU per 28 days).
 #   prepare (cluster): inputs of the circuits, trained parameters and exact values -> hw_inputs.npz
 #   run (local machine with the IBM account): transpile, submit in batch mode, save the bits
-#   collect:        metrics from the hardware bits, compared with the exact values
+#   collect: metrics from the hardware bits, compared with the exact values
 #
-# QNN: models trained without noise (syn, n = 8000, 8 PCA components, seed 0), evaluated on
-#      250 test flows (125 attack, 125 benign) with 1000 shots.
-# QSVM: 24 training and 24 test flows (12 + 12); the 276 training pairs i < j and the 576
-#       (test, training) pairs, 300 shots each. First session: bandwidth chosen by CV for
-#       seed 0 (c = 0.05 for both kernels). Second session, on the same flows: c = 1, the value
-#       chosen most often for the angle kernel with 8000 flows.
+# The three QNNs were trained without noise (syn, n = 8000, 8 PCA components, seed 0) and are
+# evaluated on 250 test flows (125 attack, 125 benign) with 1000 shots. Each kernel is measured
+# on the 276 training pairs i < j and the 576 (test, training) pairs of 24 training and 24 test
+# flows (12 + 12), with 300 shots per pair. The first session used the bandwidth chosen by CV
+# for seed 0 (c = 0.05 for both kernels) and the second, on the same flows, c = 1, the value
+# chosen most often for the angle kernel with 8000 flows.
 #
 # The three steps read and write their files in --folder, which is copied between the
 # cluster and the local machine.
