@@ -1,7 +1,5 @@
-# QNNs: feature map + variational form, trained with Adam and early stopping
-# (20 % of the training sample). Simulated with default.qubit and backpropagation
-# (lightning.qubit and adjoint differentiation from 12 qubits), which give the same
-# gradients as parameter-shift without shot noise.
+# QNNs: feature map + variational form, trained with Adam and early stopping on 20 % of the
+# training sample. Gradients are exact (statevector simulation, see circuits.qnn).
 #
 # e.g.  python 21_qnn.py --sizes 8000 --maps angle --seeds 0-4
 #       python 21_qnn.py --sizes 80,800,8000 --maps zz_cz   (ZZ map of the first version)

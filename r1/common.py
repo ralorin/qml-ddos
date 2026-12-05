@@ -67,7 +67,6 @@ def draw(df, n, scenario, rng):
     and spread the attack part evenly over the attack types; multi is balanced."""
     df = scenario_rows(df, scenario)
 
-    # how many rows of each label we want
     if scenario == "syn":
         counts = {"BENIGN": round(n * BENIGN_FRACTION), "Syn": n - round(n * BENIGN_FRACTION)}
     elif scenario == "ddos":
@@ -94,7 +93,7 @@ def targets(labels, scenario):
     labels = np.asarray(labels)
     if scenario == "multi":
         return np.array([CLASSES.index(l) for l in labels])
-    # attack is the positive class (1) in this version
+    # attack is the positive class (1)
     return (labels != "BENIGN").astype(int)
 
 

@@ -175,9 +175,9 @@ for fm in ["angle", "zz"]:
     report(f"qiskit vs pennylane qnn {fm} two_local: {p1_q:.8f} {p1_p:.8f}")
 
 
-# 8. With angle embedding, the gates after the embedding are R_Y and CNOT and the readout qubit
-#    is always the control (two_local) or always the target (two_local_last, tree_tensor) of its
-#    CNOTs, so in the Heisenberg picture its Pauli factor stays in {X, Z}. Since <X> = 0 after
+# 8. With angle embedding, the gates after the embedding are R_Y and CNOT. Followed backwards
+#    from the readout qubit r, each CNOT on r finds the identity on its other qubit, so the
+#    factor of the observable on r stays a combination of X and Z. Since <X> = 0 after
 #    R_X(x)|0>, <Z_r> = cos(x_r) B(other inputs, theta): the output is exactly 1/2 at
 #    x_r = pi/2, and <Z_r> / cos(x_r) does not depend on x_r.
 #    Below, x_r is set to pi/2, 0.3 and 2.1 on the same 50 random inputs.
